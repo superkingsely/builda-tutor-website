@@ -3,6 +3,22 @@
 
 @custom-variant dark (&:is(.dark *));
 
+
+@font-face {
+  font-family: 'Grotesk';
+  src: url('/fonts/Grotesk/de52022f46fb031964844a84bb5e0604.woff2') format('woff2');
+  src: url('/fonts/Grotesk/de52022f46fb031964844a84bb5e0604.woff') format('woff');
+    src: url('/fonts/Grotesk/de52022f46fb031964844a84bb5e0604.ttf') format('ttf');
+      src: url('/fonts/Grotesk/de52022f46fb031964844a84bb5e0604.eot') format('eot');
+  font-weight: 400, 500, 600, 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  --font-local: 'Grotesk', sans-serif;
+}
+
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -76,6 +92,9 @@
   --sidebar-accent-foreground: oklch(0.205 0 0);
   --sidebar-border: oklch(0.922 0 0);
   --sidebar-ring: oklch(0.708 0 0);
+  --color-primary: #FF6D00;
+  --text-black: #333333;
+  --text-dark: #121826;
 }
 
 .dark {
@@ -117,6 +136,29 @@
     @apply border-border outline-ring/50;
   }
   body {
+    width: 100%;
+  height: 100%;
     @apply bg-background text-foreground;
   }
+    .font-grotesk {
+    font-family: var(--font-local);
+  }
+  
+}
+
+@layer utilities {
+  .bg-primary {
+  background-color: var(--color-primary);
+}
+ 
+.text-primary {
+  color: var(--color-primary);
+}
+.text-Bblack{
+  color: var(--text-black)
+}
+.text-dark {
+  color: var(--text-dark);
+}
+ 
 }
