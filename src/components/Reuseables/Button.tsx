@@ -32,7 +32,7 @@ export const CustomButton: React.FC<ContinueBtnProps> = ({
           isLoading={isLoading}
           isDisabled={isLoading || isDisabled}
           className={cn(
-            "w-full text-white font-semibold py-2 lg:py-4 px-8 text-lg rounded-md cursor-pointer flex items-center justify-center gap-2",
+            "w-full text-white font-semibold py-2 px-8 text-lg rounded-md cursor-pointer flex items-center justify-center gap-2",
             "bg-primary",
             isLoading && "opacity-50 cursor-not-allowed"
           )}
