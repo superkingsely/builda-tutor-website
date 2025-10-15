@@ -91,7 +91,7 @@ const Signup = () => {
       </div>
 
 
-      <div className="relative z-10 w-full mx-auto bg-white/90 rounded-b-none rounded-t-4xl md:rounded-3xl shadow-lg h-full md:h-[90vh] lg:overflow-hidden overflow-y-auto">
+      <div className="relative z-10 w-full mx-auto bg-gradient-to-b from-white/70 to-white/40 rounded-b-none rounded-t-4xl md:rounded-3xl shadow-lg h-full md:h-[90vh] lg:overflow-hidden overflow-y-auto">
         <div className="grid grid-cols-1 md:grid-cols-[1fr_1.3fr] h-full">
 
 

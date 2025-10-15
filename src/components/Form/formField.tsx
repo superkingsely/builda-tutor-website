@@ -53,24 +53,19 @@ const FormField: React.FC<FormFieldProps> = ({
 				variant="bordered"
 				classNames={{
 					inputWrapper: [
-						// ✅ Keep only one outer border
-						"border border-gray-300 rounded-lg text-sm py-1.5 lg:py-2 shadow-sm",
 
-						// ✅ Focus and hover effects
+						"border border-gray-300 rounded-lg text-sm py-1.5 lg:py-2.5 shadow-sm",
 						"focus-within:border-black data-[hover=true]:border-black",
-
-						// ✅ Disabled styles
 						"data-[disabled=true]:bg-gray-100 data-[disabled=true]:border-gray-300 data-[disabled=true]:opacity-50 data-[disabled=true]:cursor-not-allowed",
 					],
 					input: [
-						// ✅ Remove inner border and keep clean text
 						"outline-none border-none focus:ring-0",
 						"data-[disabled=true]:text-gray-400 data-[disabled=true]:placeholder-gray-300",
 					],
 				}}
 				aria-label={label}
-				size="sm"
-				radius="md"
+				size="md"
+				radius="sm"
 				required={required}
 				placeholder={placeholder}
 				startContent={startcnt}

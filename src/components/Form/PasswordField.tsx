@@ -58,7 +58,7 @@ const PasswordField: React.FC<PasswordInputProps> = ({
             "data-[disabled=true]:border-gray-300",
             "data-[disabled=true]:opacity-50",
             "data-[disabled=true]:cursor-not-allowed",
-            "rounded-lg border-1 border-gray-300  py-1.5 lg:py-2 text-sm shadow-sm"
+            "rounded-lg border-1 border-gray-300  py-1.5 lg:py-2.5 text-sm shadow-sm"
           ],
           input: [
             "data-[disabled=true]:text-gray-400",
@@ -72,7 +72,7 @@ const PasswordField: React.FC<PasswordInputProps> = ({
         onChange={(e: ChangeEvent<HTMLInputElement>) =>
           handlePasswordChange(e.target.value)
         }
-        size="sm"
+        size="md"
         radius="sm"
         endContent={
           <button
