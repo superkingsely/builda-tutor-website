@@ -22,7 +22,7 @@ export const EmailSchema = createSchema((value) => {
   return emailRegex.test(value);
 }, "Please enter a valid email address");
 
-const PasswordSchema = createSchema(
+export const PasswordSchema = createSchema(
   (value) => value.length >= 4,
   "Password must be at least 4 characters"
 );
@@ -73,16 +73,18 @@ const Login = () => {
 
       {/* mobile logo */}
       <div className="md:hidden absolute top-6 left-1/2 -translate-x-1/2 z-30 flex flex-col items-center justify-center space-y-4">
-        <img
-          src={logoWhite.src}
-          alt="logo"
-          className="w-24 h-auto object-contain drop-shadow-lg"
-          loading="lazy"
-        />
+        <Link href="/">
+          <img
+            src={logoWhite.src}
+            alt="logo"
+            className="w-24 h-auto object-contain drop-shadow-lg"
+            loading="lazy"
+          />
+        </Link>
       </div>
 
 
-      <div className="relative z-10 w-full mx-auto bg-white/90 rounded-b-none rounded-t-4xl md:rounded-3xl shadow-lg h-full md:h-[90vh] overflow-hidden">
+      <div className="relative z-10 w-full mx-auto bg-white/90 rounded-b-none rounded-t-4xl md:rounded-3xl shadow-lg h-full md:h-[90vh] lg:overflow-hidden overflow-y-auto">
         <div className="grid grid-cols-1 md:grid-cols-[1fr_1.3fr] h-full">
 
 
@@ -151,7 +153,6 @@ const Login = () => {
                           id="email"
                           type="email"
                           htmlFor="email"
-                          size="lg"
                           placeholder="Enter your email address"
                           value={email}
                           onChange={handleEmailChange}
@@ -161,6 +162,7 @@ const Login = () => {
                         />
 
                         <div>
+
                           <PasswordField
                             PasswordText="Password"
                             placeholderText="Enter your password"
@@ -168,10 +170,12 @@ const Login = () => {
                             handlePasswordChange={handlePasswordChange}
                           />
 
+
+                          <Link href="/forgot-password"
+                            className="hover:text-primary text-black font-semibold text-base -pt-4">
+                            Forget password?
+                          </Link>
                         </div>
-                        <Link href="/forgot-password" className="hover:text-primary">
-                          Forget password
-                        </Link>
                       </div>
                     </form>
                   </TabsContent>
@@ -184,13 +188,13 @@ const Login = () => {
                           id="email"
                           type="email"
                           htmlFor="email"
-                          size="lg"
                           placeholder="Enter your email address"
                           value={email}
                           onChange={handleEmailChange}
                           isInvalid={!!emailError}
                           errorMessage={emailError}
                         />
+
                         <div>
                           <PasswordField
                             PasswordText="Password"
@@ -198,10 +202,12 @@ const Login = () => {
                             passwordError={passwordError}
                             handlePasswordChange={handlePasswordChange}
                           />
+
+                          <Link href="/forgot-password"
+                            className="hover:text-primary text-black font-semibold text-base -pt-4">
+                            Forget password
+                          </Link>
                         </div>
-                        <Link href="/forgot-password" className="hover:text-primary">
-                          Forget password
-                        </Link>
                       </div>
                     </form>
                   </TabsContent>
@@ -277,9 +283,9 @@ const Login = () => {
                 {/* Sign up link */}
                 <p className="text-center text-sm text-gray-600 pt-2">
                   Don't have an account?{" "}
-                  <a href="#" className="font-medium text-orange-500 hover:text-orange-600">
-                    Sign up
-                  </a>
+                  <Link href="/signup" className="font-medium text-orange-500 hover:text-orange-600">
+                    Register
+                  </Link>
                 </p>
               </div>
             </div>
