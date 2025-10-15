@@ -3,11 +3,10 @@
 import { Image } from '@heroui/react';
 import logo from "@/assets/images/logo.png";
 import bgImage from "@/assets/images/auth-bg.png";
-import sittingStuden from "@/assets/images/student.png";
+import standingStudent from "@/assets/images/standing-person.png";
 import overlayBg from "@/assets/images/overlay-bg.png";
 import logoWhite from "@/assets/images/logo-white.png";
 import React, { useEffect, useState } from 'react';
-import { Tabs, TabsList, TabsContent, TabsTrigger } from '../ui/tabs';
 import { createSchema, useField } from '@/lib';
 import { useRouter } from 'next/navigation';
 import { CustomButton } from '../Reuseables/Button';
@@ -100,7 +99,7 @@ const Signup = () => {
           <div className="hidden md:flex relative overflow-visible items-end justify-end h-full">
             <div className="absolute bottom-0 md:-right-28 lg:-right-60 z-30">
               <img
-                src={sittingStuden.src}
+                src={standingStudent.src}
                 alt="Person with laptop"
                 className="w-full md:max-w-[600px] lg:max-w-[900px] object-contain drop-shadow-2xl"
               />
