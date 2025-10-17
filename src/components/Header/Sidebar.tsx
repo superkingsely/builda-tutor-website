@@ -1,12 +1,13 @@
 "use client"
 
 import { LayoutDashboard, BookOpen, BarChart3, LogOut, X } from "lucide-react"
-import logo from "@/assets/images/logo.png";
+import logo from "@/assets/images/logo.png"
 import readerImg from "@/assets/images/reader.png"
-import Image from "next/image";
+import Image from "next/image"
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
 import Link from "next/link"
+import { usePathname } from "next/navigation"
 
 interface SidebarProps {
   isOpen: boolean
@@ -14,13 +15,15 @@ interface SidebarProps {
 }
 
 const menuItems = [
-  { icon: LayoutDashboard, label: "Overview", active: true },
-  { icon: BookOpen, label: "Courses", active: false },
-  { icon: BarChart3, label: "Progress Report", active: false },
-  { icon: LogOut, label: "Logout", active: false },
+  { icon: LayoutDashboard, label: "Overview", href: "/" },
+  { icon: BookOpen, label: "Courses", href: "/students/courses" },
+  { icon: BarChart3, label: "Progress Report", href: "/students/progress-report" },
+  { icon: LogOut, label: "Logout", href: "/logout" },
 ]
 
 export function Sidebar({ isOpen, onClose }: SidebarProps) {
+  const pathname = usePathname()
+
   return (
     <>
       {/* Mobile Overlay */}
@@ -59,30 +62,46 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
         </div>
 
         {/* Navigation */}
-        <nav className="flex-1 p-4 space-y-2">
-          {menuItems.map((item) => (
-            <Button
-              key={item.label}
-              variant={item.active ? "default" : "ghost"}
-              className={cn(
-                "w-full justify-start gap-3 h-12",
-                item.active && "bg-primary text-primary-foreground hover:bg-primary/90",
-              )}
-            >
-              <item.icon className="h-5 w-5" />
-              <span>{item.label}</span>
-            </Button>
-          ))}
+        <nav className="flex-1 p-4">
+          {menuItems.map((item) => {
+            const isActive = pathname === item.href
+            return (
+              <Link key={item.label} href={item.href} passHref>
+                <Button
+                  asChild
+                  variant={isActive ? "default" : "ghost"}
+                  className={cn(
+                    "w-full justify-start gap-3 py-6 mb-2 transition-all",
+                    isActive
+                      ? "bg-primary text-primary-foreground hover:bg-primary/90"
+                      : "hover:bg-accent"
+                  )}
+                >
+                  <div className="flex items-center gap-3 w-full">
+                    <item.icon className="h-5 w-5" />
+                    <span>{item.label}</span>
+                  </div>
+                </Button>
+              </Link>
+            )
+          })}
         </nav>
 
         {/* Contact Support */}
-        <div className="p-4 m-4 bg-[#FF6D00] rounded-xl bottom-0">
+        <div className="p-4 m-4 bg-[#FF6D00] rounded-xl mt-auto">
           <div className="flex flex-col items-center text-center space-y-3">
-            <div className="w-full h-auto relative ">
-              <img src={readerImg.src} alt="Contact Support" className="w-full h-full object-cover -mt-32" />
+            <div className="w-full h-auto relative">
+              <img
+                src={readerImg.src}
+                alt="Contact Support"
+                className="w-full h-full object-cover -mt-32"
+              />
             </div>
-            <Button variant="default" size="sm"
-              className="font-semibold w-full bg-white hover:bg-primary/90 text-Bblack">
+            <Button
+              variant="default"
+              size="sm"
+              className="font-semibold w-full bg-white hover:bg-primary/90 text-Bblack"
+            >
               Contact Support
             </Button>
           </div>

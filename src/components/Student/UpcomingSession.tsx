@@ -23,26 +23,27 @@ const sessions = [
   },
 ]
 
-export function UpcomingSessions() {
+export function UpcomingSessions({ className = "" }: { className?: string }) {
   return (
-    <div className="space-y-4">
+    <div className={`flex flex-col h-full space-y-4 ${className}`}>
       <h3 className="text-lg font-semibold text-foreground">Upcoming Session</h3>
 
       <div className="space-y-3">
         {sessions.map((session) => (
-          <Card key={session.id} className={`p-4 border-0`}
+          <Card key={session.id} className={`p-2 lg:p-4 border-0 mx-auto`}
             style={{ backgroundColor: session.color }}>
-            <div className="flex items-center justify-between gap-4">
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-lg bg-white/80 flex items-center justify-center flex-shrink-0">
+            <div className="flex items-center justify-between ">
+              <div className="flex items-center justify-center gap-3">
+                <div className="w-8 h-8 lg:w-10 lg:h-10 rounded-lg bg-white/80 flex items-center justify-center flex-shrink-0">
                   <Video className="h-5 w-5 text-foreground" />
                 </div>
                 <div>
                   <h4 className="font-semibold text-foreground">{session.title}</h4>
-                  <p className="text-sm text-foreground/70">{session.subtitle}</p>
+                  <p className="text-xs lg:text-sm text-foreground/70">{session.subtitle}</p>
                 </div>
               </div>
-              <Button size="sm" className="bg-foreground text-background hover:bg-foreground/90 flex-shrink-0">
+              <Button size="sm" className="bg-foreground text-background 
+               flex justify-center hover:bg-foreground/90 flex-shrink-0">
                 Join Now
               </Button>
             </div>

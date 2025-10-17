@@ -18,9 +18,9 @@ const courses = [
   },
 ]
 
-export function OngoingCourses() {
+export function OngoingCourses({ className = "" }: { className?: string }) {
   return (
-    <div className="space-y-4">
+    <div className={`flex flex-col h-full space-y-4 ${className}`}>
       <div className="flex items-center justify-between">
         <h3 className="text-lg font-semibold text-foreground">Ongoing Courses</h3>
         <Button variant="ghost" size="sm" className="text-primary hover:text-primary/80">
@@ -30,7 +30,7 @@ export function OngoingCourses() {
 
       <div className="space-y-4">
         {courses.map((course) => (
-          <Card key={course.id} className="p-4 hover:shadow-md transition-shadow">
+          <Card key={course.id} className="p-2 lg:p-4 hover:shadow-md transition-shadow">
             <div className="flex gap-4">
               <div className="w-20 h-20 rounded-lg bg-muted flex-shrink-0 overflow-hidden">
                 <img

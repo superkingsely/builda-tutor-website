@@ -11,7 +11,7 @@ interface DashboardHeaderProps {
 
 export function DashboardHeader({ onMenuClick }: DashboardHeaderProps) {
   return (
-    <header className="sticky top-0 z-30 bg-card border-b border-border">
+    <header className="sticky top-0 z-30 bg-card">
       <div className="flex items-center justify-between gap-4 p-4 md:p-6">
         {/* Left Section */}
         <div className="flex items-center gap-4 flex-1">

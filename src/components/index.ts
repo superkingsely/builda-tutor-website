@@ -4,8 +4,12 @@ import CompleteProfile from "./Student/CompleteProfile";
 import ForgetPassword from "./Auth/ForgetPassword";
 import VerifyOtp from "./Auth/VerifyOtp";
 
+import { Sidebar } from "./Header/Sidebar";
+import { DashboardHeader } from "./Header/DasboardHeader";
+
 // Student
 import { StudDashboardLayout } from "./Header/DashboardLayout";
+import { CoursesLayout } from "./Student/AllCourses";
 export {
   Login,
   Signup,
@@ -13,4 +17,7 @@ export {
   ForgetPassword,
   VerifyOtp,
   StudDashboardLayout,
+  Sidebar,
+  DashboardHeader,
+  CoursesLayout,
 };

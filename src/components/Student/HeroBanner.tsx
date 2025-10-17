@@ -4,9 +4,9 @@ import { Button } from "@/components/ui/button"
 import twoFriendImg from "@/assets/images/children-discussion.png"
 import rectanglePattern from "@/assets/images/rectangle.png"
 
-export function HeroBanner() {
+export function HeroBanner({ className = "" }: { className?: string }) {
   return (
-    <div className="relative overflow-hidden rounded-2xl p-8 md:p-12 min-h-[300px] md:min-h-[350px] flex flex-col justify-between">
+    <div className={`relative overflow-hidden rounded-2xl p-8 md:p-12 min-h-[300px] md:min-h-[350px] flex flex-col justify-between ${className}`}>
       {/* Background Pattern */}
       <div
         className="absolute inset-0 bg-cover bg-center"
@@ -21,8 +21,8 @@ export function HeroBanner() {
 
       {/* Text Content */}
       <div className="relative z-10 space-y-6">
-        <h2 className="text-3xl md:text-4xl lg:text-5xl font-bold text-white leading-tight max-w-md">
-          Discover Your Child's Hidden Talents
+        <h2 className="text-2xl md:text-3xl lg:text-5xl font-bold text-white leading-tight max-w-md">
+          Discover Your <br /> Child's Hidden  <br />Talents
         </h2>
 
         <Button size="lg" className="bg-white text-foreground hover:bg-white/90 shadow-lg">
@@ -31,7 +31,7 @@ export function HeroBanner() {
       </div>
 
       {/* Illustration Image */}
-      <div className="absolute bottom-0 right-0 w-80 h-80 md:w-[420px] md:h-[420px] hidden sm:block">
+      <div className="absolute bottom-0 right-0 w-80 h-80 md:w-[400px] md:h-[400px] sm:block">
         <img
           src={twoFriendImg.src}
           alt="Children characters"
