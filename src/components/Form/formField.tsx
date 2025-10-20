@@ -1,9 +1,8 @@
 "use client";
-import React, { ChangeEvent, ReactElement } from "react";
-import { cn } from "@/lib/utils";
-import { Label } from "@/components/ui/label";
-import { Input } from "@heroui/react";
 
+import React, { ReactElement } from "react";
+import { Label } from "@/components/ui/label";
+import { InputField } from "./InputField";
 interface FormFieldProps {
 	label: string;
 	htmlFor: string;
@@ -20,6 +19,8 @@ interface FormFieldProps {
 	maxLen?: number;
 	value?: any;
 	disabled?: boolean;
+	onKeyPress?: (e: React.KeyboardEvent<HTMLInputElement>) => void;
+	className?: string;
 }
 
 const FormField: React.FC<FormFieldProps> = ({
@@ -38,48 +39,32 @@ const FormField: React.FC<FormFieldProps> = ({
 	maxLen,
 	value,
 	disabled,
+	onKeyPress,
+	className,
 }) => {
 	return (
-		<div className="flex flex-col">
-			<Label
-				htmlFor={htmlFor}
-				className="text-base text-dark font-normal"
-			>
-				{label} <sup className="text-red-500">{reqValue}</sup>
+		<div className="flex flex-col space-y-1">
+			{/* Label */}
+			<Label htmlFor={htmlFor} className="text-base text-dark font-normal">
+				{label} {required && <sup className="text-red-500">{reqValue}</sup>}
 			</Label>
-			<Input
+
+
+			<InputField
 				type={type}
 				id={id}
-				variant="bordered"
-				classNames={{
-					inputWrapper: [
-
-						"border border-gray-300 rounded-lg text-sm py-2.5 lg:py-3.5 shadow-sm",
-						"focus-within:border-black data-[hover=true]:border-black",
-						"data-[disabled=true]:bg-gray-100 data-[disabled=true]:border-gray-300 data-[disabled=true]:opacity-50 data-[disabled=true]:cursor-not-allowed",
-					],
-					input: [
-						"outline-none border-none focus:ring-0",
-						"data-[disabled=true]:text-gray-400 data-[disabled=true]:placeholder-gray-300",
-					],
-				}}
-				aria-label={label}
-				size="lg"
-				radius="sm"
-				required={required}
 				placeholder={placeholder}
-				startContent={startcnt}
-				onChange={(e: ChangeEvent<HTMLInputElement>) => onChange?.(e.target.value)}
-				minLength={minLen}
-				maxLength={maxLen}
-				disabled={disabled}
 				value={value}
-				onKeyDown={(e) => {
-					if (e.key === "Enter") e.preventDefault();
-				}}
+				onChange={onChange}
+				startContent={startcnt}
+				disabled={disabled}
+				onKeyPress={onKeyPress}
+				className={className}
 			/>
+
+			{/* Validation Error */}
 			{isInvalid && (
-				<div className="text-red-500 text-xs">{errorMessage}</div>
+				<div className="text-red-500 text-xs mt-1">{errorMessage}</div>
 			)}
 		</div>
 	);

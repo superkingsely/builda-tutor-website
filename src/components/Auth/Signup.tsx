@@ -142,7 +142,6 @@ const Signup = () => {
                       id="email"
                       type="email"
                       htmlFor="email"
-
                       placeholder="Enter your email address"
                       value={email}
                       onChange={handleEmailChange}

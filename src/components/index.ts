@@ -11,6 +11,8 @@ import { DashboardHeader } from "./Header/DasboardHeader";
 import { StudDashboardLayout } from "./Header/DashboardLayout";
 import { CoursesLayout } from "./Student/AllCourses";
 import { ProgressReportLayout } from "./Student/ProgressReport";
+import { StudentProfile } from "./Student/StudentProfile";
+import { ChatMessages } from "./Student/ChatMessages";
 
 export {
   Login,
@@ -23,4 +25,6 @@ export {
   DashboardHeader,
   CoursesLayout,
   ProgressReportLayout,
+  StudentProfile,
+  ChatMessages,
 };
