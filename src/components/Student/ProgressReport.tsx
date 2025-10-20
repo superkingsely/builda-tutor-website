@@ -9,8 +9,8 @@ import { UserProfileCard } from "./UserProfileCard"
 export function ProgressReportLayout() {
   return (
     <>
-      {/* Top Row: Performance Summary + User Profile */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mt-6 items-stretch">
+      {/* Desktop View */}
+      <div className="hidden lg:grid grid-cols-3 gap-6 mt-6 items-stretch">
         <div className="lg:col-span-2 flex">
           <PerformanceSummary className="flex-1" />
         </div>
@@ -19,16 +19,29 @@ export function ProgressReportLayout() {
         </div>
       </div>
 
-      {/* Bottom Row: Metrics + Daily Progress + Overview */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mt-6">
+      <div className="hidden lg:grid grid-cols-3 gap-6 mt-6">
         <div className="lg:col-span-2">
           <MetricsGrid />
         </div>
-
         <div className="lg:col-span-1 space-y-6">
           <DailyProgress />
           <LearningOverview />
         </div>
+      </div>
+
+      {/* Tablet View */}
+      <div className="hidden md:flex lg:hidden flex-col gap-6 mt-6">
+        <PerformanceSummary />
+        <MetricsGrid />
+        <UserProfileCard />
+      </div>
+
+      {/* Mobile View */}
+      <div className="flex flex-col gap-6 mt-6 md:hidden">
+        <PerformanceSummary />
+        <DailyProgress />
+        <LearningOverview />
+        <MetricsGrid />
       </div>
     </>
   )
