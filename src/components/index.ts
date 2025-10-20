@@ -10,6 +10,8 @@ import { DashboardHeader } from "./Header/DasboardHeader";
 // Student
 import { StudDashboardLayout } from "./Header/DashboardLayout";
 import { CoursesLayout } from "./Student/AllCourses";
+import { ProgressReportLayout } from "./Student/ProgressReport";
+
 export {
   Login,
   Signup,
@@ -20,4 +22,5 @@ export {
   Sidebar,
   DashboardHeader,
   CoursesLayout,
+  ProgressReportLayout,
 };

@@ -40,7 +40,7 @@ const FormField: React.FC<FormFieldProps> = ({
 	disabled,
 }) => {
 	return (
-		<div className="flex flex-col space-y-1.5">
+		<div className="flex flex-col">
 			<Label
 				htmlFor={htmlFor}
 				className="text-base text-dark font-normal"
@@ -54,7 +54,7 @@ const FormField: React.FC<FormFieldProps> = ({
 				classNames={{
 					inputWrapper: [
 
-						"border border-gray-300 rounded-lg text-sm py-1.5 lg:py-2.5 shadow-sm",
+						"border border-gray-300 rounded-lg text-sm py-2.5 lg:py-3.5 shadow-sm",
 						"focus-within:border-black data-[hover=true]:border-black",
 						"data-[disabled=true]:bg-gray-100 data-[disabled=true]:border-gray-300 data-[disabled=true]:opacity-50 data-[disabled=true]:cursor-not-allowed",
 					],
@@ -64,7 +64,7 @@ const FormField: React.FC<FormFieldProps> = ({
 					],
 				}}
 				aria-label={label}
-				size="md"
+				size="lg"
 				radius="sm"
 				required={required}
 				placeholder={placeholder}
