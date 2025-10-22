@@ -13,7 +13,7 @@ import { CoursesLayout } from "./Student/AllCourses";
 import { ProgressReportLayout } from "./Student/ProgressReport";
 import { StudentProfile } from "./Student/StudentProfile";
 import { ChatMessages } from "./Student/ChatMessages";
-
+import { DeleteAccountContent } from "./Student/DeleteAccount";
 export {
   Login,
   Signup,
@@ -27,4 +27,5 @@ export {
   ProgressReportLayout,
   StudentProfile,
   ChatMessages,
+  DeleteAccountContent,
 };

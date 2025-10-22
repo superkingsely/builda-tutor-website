@@ -27,6 +27,8 @@ export function DashboardHeader({ onMenuClick }: DashboardHeaderProps) {
     "/students/courses": "My Courses",
     "/students/progress-report": "Progress Report",
     "/students/profile": "My Profile",
+    "/students/messages": "Messages",
+    "/students/delete-account": "Delete",
     "/students": "Hey David 👋",
   }
 
@@ -38,7 +40,9 @@ export function DashboardHeader({ onMenuClick }: DashboardHeaderProps) {
   const handleMessage = () => {
     router.push("/students/messages")
   }
-
+  const handleDelete = () => {
+    router.push("/students/delete-account")
+  }
 
   const handleLogout = () => {
     console.log("Logout clicked")
@@ -94,6 +98,7 @@ export function DashboardHeader({ onMenuClick }: DashboardHeaderProps) {
               <DropdownMenuLabel>My Account</DropdownMenuLabel>
               <DropdownMenuSeparator />
               <DropdownMenuItem onClick={handleEdit} className="cursor-pointer">Edit Profile</DropdownMenuItem>
+              <DropdownMenuItem onClick={handleDelete} className="cursor-pointer">Delete Profile</DropdownMenuItem>
               <DropdownMenuItem onClick={handleLogout} className="cursor-pointer">Logout</DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
