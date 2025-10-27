@@ -3,8 +3,7 @@
 import { useState } from "react"
 import { CoursesHeader } from "./CourseHeader"
 import { CourseGrid } from "./CoursesGrid"
-import { CoursesPagination } from "./CoursesPagination"
-
+import { Pagination } from "../Reuseables/Pagination"
 
 export function CoursesLayout() {
 
@@ -14,7 +13,7 @@ export function CoursesLayout() {
     <>
       <CoursesHeader />
       <CourseGrid currentPage={currentPage} />
-      <CoursesPagination currentPage={currentPage} onPageChange={setCurrentPage} />
+      <Pagination currentPage={currentPage} onPageChange={setCurrentPage} />
     </>
 
   )

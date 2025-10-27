@@ -38,11 +38,15 @@ export function CourseCard({ course }: CourseCardProps) {
           <div className="flex -space-x-2">
             <Avatar className="h-6 w-6 border-2 border-card">
               <AvatarImage src="/diverse-group-profile.png" alt="Instructor" />
-              <AvatarFallback className="bg-primary text-primary-foreground text-xs">I1</AvatarFallback>
+              <AvatarFallback className="bg-primary text-primary-foreground text-xs">AV</AvatarFallback>
             </Avatar>
             <Avatar className="h-6 w-6 border-2 border-card">
               <AvatarImage src="/diverse-group-profile.png" alt="Instructor" />
-              <AvatarFallback className="bg-primary text-primary-foreground text-xs">I2</AvatarFallback>
+              <AvatarFallback className="bg-primary text-primary-foreground text-xs">PO</AvatarFallback>
+            </Avatar>
+            <Avatar className="h-6 w-6 border-2 border-card">
+              <AvatarImage src="/diverse-group-profile.png" alt="Instructor" />
+              <AvatarFallback className="bg-primary text-primary-foreground text-xs">PO</AvatarFallback>
             </Avatar>
           </div>
 

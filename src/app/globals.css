@@ -57,6 +57,12 @@
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) + 4px);
+   --color-stat-white: white;
+  --color-stat-black: black;
+  --color-stat-gray-800: #1f2937;
+  --color-stat-gray-500: #6b7280;
+  --color-stat-purple-600: #9333ea;
+  --color-stat-green-600: #16a34a;
 }
 
 :root {

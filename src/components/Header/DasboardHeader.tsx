@@ -46,7 +46,7 @@ export function DashboardHeader({ onMenuClick }: DashboardHeaderProps) {
 
   const handleLogout = () => {
     console.log("Logout clicked")
-    // Add logout logic here
+
   }
 
   return (
@@ -57,7 +57,7 @@ export function DashboardHeader({ onMenuClick }: DashboardHeaderProps) {
             <Menu className="h-5 w-5" />
           </Button>
 
-          <h1 className="text-lg md:text-xl font-semibold text-foreground hidden sm:block">
+          <h1 className="text-lg md:text-xl font-bold text-foreground hidden sm:block">
             {pageTitle}
           </h1>
 
