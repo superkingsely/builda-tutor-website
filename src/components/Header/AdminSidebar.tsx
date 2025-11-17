@@ -43,9 +43,6 @@ const menuItems = [
 export function AdminSidebar({ isOpen, onClose }: AdminSidebarProps) {
   const pathname = usePathname()
 
-  const [activeMenu, setActiveMenu] = useState("dashboard");
-
-
   return (
     <>
       {isOpen && <div className="fixed inset-0 bg-black/50 z-40 md:hidden" onClick={onClose} />}
@@ -82,10 +79,12 @@ export function AdminSidebar({ isOpen, onClose }: AdminSidebarProps) {
         </div>
 
 
-        <nav className="flex-1 p-4 flex flex-col items-center gap-4 overflow-y-auto scrollbar-thin scrollbar-thumb-gray-700 scrollbar-track-black">
+        <nav className="flex-1 p-1 flex flex-col items-center gap-4 overflow-y-auto scrollbar-thin scrollbar-thumb-gray-700 scrollbar-track-black">
           {menuItems.map((item) => {
             const Icon = item.icon;
-            const isActive = pathname === item.href;
+            const isActive =
+              pathname === item.href ||
+              (item.href !== "/admin" && pathname.startsWith(item.href + "/"));
 
             return (
               <Link
@@ -95,20 +94,16 @@ export function AdminSidebar({ isOpen, onClose }: AdminSidebarProps) {
                   "relative flex flex-col items-center group transition-all duration-300"
                 )}
               >
-
                 <div
                   className={cn(
                     "absolute left-[-40px] top-1/2 -translate-y-1/2 h-4 w-12 rounded-r-sm transition-all duration-300",
-                    isActive
-                      ? "bg-white"
-                      : "bg-transparent"
+                    isActive ? "bg-white" : "bg-transparent"
                   )}
                 />
 
-
                 <div
                   className={cn(
-                    "flex flex-col items-center justify-center w-12 h-12 rounded-md shadow-md transition-all duration-300",
+                    "flex flex-col items-center justify-center w-15 h-14 rounded-md shadow-md transition-all duration-300",
                     isActive
                       ? "bg-white text-black"
                       : "bg-transparent text-gray-300 group-hover:bg-gray-700 group-hover:text-white"
@@ -118,18 +113,16 @@ export function AdminSidebar({ isOpen, onClose }: AdminSidebarProps) {
                   <span
                     className={cn(
                       "mt-1 text-[10px] text-center whitespace-nowrap transition-colors duration-300",
-                      isActive
-                        ? "text-black"
-                        : "text-gray-400 group-hover:text-white"
+                      isActive ? "text-black" : "text-gray-400 group-hover:text-white"
                     )}
                   >
                     {item.label}
                   </span>
-
                 </div>
               </Link>
             );
           })}
+
         </nav>
 
       </aside>

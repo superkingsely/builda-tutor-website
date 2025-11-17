@@ -1,12 +1,14 @@
 "use client";
 
 import React, { useState } from "react";
-import { ArrowBigDown, ArrowBigUp, Filter } from "lucide-react";
+import { ArrowBigDown, ArrowBigUp, Filter, Plus } from "lucide-react";
 import { AdminStatCard } from "../Reuseables/AdminStatCard";
-import { Checkbox } from "@heroui/react";
+import { Checkbox, useDisclosure } from "@heroui/react";
 import { Pagination } from "../Reuseables/Pagination";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { AddStudent } from "./AddStudent";
+import { AddButton } from "../Reuseables/AddReuseable";
 
 const AllStudents: React.FC = () => {
   const router = useRouter();
@@ -18,6 +20,8 @@ const AllStudents: React.FC = () => {
   });
 
   const [currentPage, setCurrentPage] = useState(1);
+  const { isOpen, onOpen, onOpenChange, onClose } = useDisclosure();
+
 
   const itemsPerPage = 6;
   const totalPages = Math.ceil(studentsData.length / itemsPerPage);
@@ -31,11 +35,10 @@ const AllStudents: React.FC = () => {
     setFilters((prev) => ({ ...prev, [key]: !prev[key] }));
   };
 
-  return (
-    <div className="md:p-4 lg:p-8">
+  return (<>
+    <div className="md:p-4 lg:p-10">
 
-      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-end mb-6 gap-4
-       bg-card p-4 rounded-lg">
+      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-end mb-6 gap-4">
         <div className="flex items-center gap-4 flex-wrap">
           <button className="flex items-center gap-2 text-foreground hover:bg-secondary px-3 py-2 rounded-lg transition-colors">
             <Filter className="w-6 h-6" />
@@ -50,6 +53,7 @@ const AllStudents: React.FC = () => {
                 checked={filters[key as keyof typeof filters]}
                 onChange={() => handleFilterChange(key as keyof typeof filters)}
                 className="w-6 h-6"
+                color="primary"
               />
 
               <label
@@ -60,6 +64,14 @@ const AllStudents: React.FC = () => {
               </label>
             </div>
           ))}
+
+          <AddButton
+            label="Add Student"
+            onClick={onOpen}
+            icon={<Plus size={14} className="text-primary" />}
+            iconWrapperClassName="bg-white w-5 h-5 rounded-xs flex items-center justify-center"
+            className="bg-primary text-white"
+          />
         </div>
       </div>
 
@@ -183,6 +195,16 @@ const AllStudents: React.FC = () => {
         />
       </div>
     </div>
+
+    <AddStudent
+      isOpen={isOpen}
+      onOpenChange={onOpenChange}
+      onClose={onClose}
+      onSave={() => {
+        onClose();
+      }}
+    />
+  </>
   );
 };
 

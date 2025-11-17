@@ -24,6 +24,9 @@ import AllCoursesAdmin from "./Admin/Allcourses";
 import AllMentorsAdmin from "./Admin/AllMentors";
 import AllStudents from "./Admin/AllStudents";
 import StudentDetailPage from "./Admin/StudentDetailPage";
+import TransactionsPage from "./Admin/AllTransactions";
+import AllBlogs from "./Admin/AllBlogs";
+
 export {
   Login,
   Signup,
@@ -45,4 +48,6 @@ export {
   AllMentorsAdmin,
   AllStudents,
   StudentDetailPage,
+  TransactionsPage,
+  AllBlogs,
 };

@@ -4,13 +4,13 @@ import React, { ReactElement } from "react";
 import { Label } from "@/components/ui/label";
 import { InputField } from "./InputField";
 interface FormFieldProps {
-	label: string;
+	label?: string;
 	htmlFor: string;
 	type: string;
 	id: string;
 	isInvalid?: boolean;
 	errorMessage?: string;
-	placeholder: string;
+	placeholder?: string;
 	startcnt?: string | ReactElement;
 	onChange?: (value: string) => void;
 	reqValue?: string;

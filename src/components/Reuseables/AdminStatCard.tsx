@@ -40,10 +40,31 @@ export const AdminStatCard: React.FC<StatCardProps> = ({
     }
   };
 
+  const applyOpacity = (color: string, opacity = 0.95) => {
+    if (color.startsWith("#")) {
+      // Convert hex to hex + alpha
+      return `${color}${Math.round(opacity * 255)
+        .toString(16)
+        .padStart(2, "0")}`;
+    }
+
+    if (color.startsWith("rgb")) {
+      // Convert rgb → rgba
+      return color.replace("rgb", "rgba").replace(")", `, ${opacity})`);
+    }
+
+    return color;
+  };
+
+
   return (
     <div
-      className="rounded-lg p-6 shadow-sm"
-      style={{ backgroundColor: bgColor }}
+      className="rounded-lg p-6 shadow-md"
+      style={{
+        backgroundColor: applyOpacity(bgColor, 0.95),
+        borderColor: bgColor,
+        borderWidth: 1,
+      }}
     >
       <div className="flex items-center justify-between">
         <div className="relative w-16 h-16">

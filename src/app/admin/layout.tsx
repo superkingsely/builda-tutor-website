@@ -12,14 +12,14 @@ export default function StudDashboardLayout({
   const [sidebarOpen, setSidebarOpen] = useState(false)
 
   return (
-    <div className="flex min-h-screen bg-background">
+    <div className="flex min-h-screen bg-[#f2f2f2]">
       <AdminSidebar isOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} />
 
 
-      <div className="flex-1 flex flex-col md:ml-28 transition-all duration-300 p-4 md:px-8">
+      <div className="flex-1 flex flex-col md:ml-28 transition-all duration-300 p-4 md:p-0">
         <AdminHeader onMenuClick={() => setSidebarOpen(true)} />
 
-        <main className="flex-1 space-y-6">
+        <main className="flex-1 space-y-6 bg-[#f2f2f2]">
           {children}
         </main>
       </div>

@@ -8,6 +8,7 @@ import { Filters } from "../Reuseables/Filter";
 import { Plus } from "lucide-react";
 import { CreateCourse } from "./CreateCourse";
 import { useDisclosure } from "@heroui/react";
+import { AddButton } from "../Reuseables/AddReuseable";
 
 const filters = [
   { label: "All" },
@@ -23,7 +24,7 @@ const AllCoursesAdmin = () => {
 
   return (
     <>
-      <div className="p-8">
+      <div className="p-4 md:p-10">
         <div className="flex justify-between items-center mb-6">
           <Filters
             selectedFilter={selectedFilter}
@@ -32,12 +33,13 @@ const AllCoursesAdmin = () => {
             color="#000000"
             showIcons={false}
           />
-
-          <button onClick={onOpen}
-            className="bg-black text-white px-6 py-2 rounded-lg flex items-center gap-2 cursor-pointer">
-            <span className="text-xl"><Plus /></span>
-            Create Course
-          </button>
+          <AddButton
+            label=" Create Course"
+            onClick={onOpen}
+            icon={<Plus size={14} className="text-primary" />}
+            iconWrapperClassName="bg-white w-5 h-5 rounded-xs flex items-center justify-center"
+            className="bg-black text-white"
+          />
         </div>
         <CourseGrid currentPage={currentPage} />
         <Pagination currentPage={currentPage} onPageChange={setCurrentPage} color="black" />
