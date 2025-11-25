@@ -14,6 +14,7 @@ import { FormField, PasswordField } from '../Form';
 import Link from 'next/link';
 import { Button } from '../ui/button';
 import { EmailSchema, PasswordSchema } from './Login';
+import { useRegister } from "@/hooks/useAuth";
 
 
 export const PhoneSchema = createSchema(
@@ -22,6 +23,8 @@ export const PhoneSchema = createSchema(
 );
 
 const Signup = () => {
+  const registerMutation = useRegister();
+
   const router = useRouter();
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -46,15 +49,31 @@ const Signup = () => {
       setConfirmError(null);
     }
 
-    setIsDisabled(!email || !phone || !password || !!passwordError || !!emailError || !!confirmError || !phoneError);
+    setIsDisabled(
+      !email ||
+      !phone ||
+      !password ||
+      !confirmPassword ||
+      !!passwordError ||
+      !!emailError ||
+      !!phoneError ||
+      !!confirmError ||
+      confirmPassword !== password
+    );
   }, [email, phone, phoneError, emailError, password, passwordError, confirmPassword, confirmError]);
 
-
-
-  const handleLogin = (e: React.FormEvent) => {
+  const handleSignup = async (e: React.FormEvent) => {
     e.preventDefault();
-    // login logic here
+
+    if (isDisabled) return;
+
+    registerMutation.mutate({
+      email,
+      password,
+      phoneNumber: phone,
+    });
   };
+
 
   return (
     <div className="h-screen relative flex flex-col items-center justify-center pt-20 lg:p-0 lg:px-32">
@@ -135,7 +154,7 @@ const Signup = () => {
 
               <div className="pb-4 max-w-md mx-auto">
 
-                <form onSubmit={handleLogin} className="w-full">
+                <form onSubmit={handleSignup} className="w-full">
                   <div className="grid w-full items-start gap-4 py-4">
                     <FormField
                       label="Email address"
@@ -180,19 +199,17 @@ const Signup = () => {
 
 
                   </div>
+
+                  <div className="text-center">
+                    <CustomButton
+                      type="submit"
+                      continueText="Proceed"
+                      isLoading={isSubmitting}
+                      isDisabled={isDisabled}
+                    />
+                  </div>
                 </form>
 
-
-                {/* Proceed Button */}
-                <div className="text-center">
-                  <CustomButton
-                    continueText="Proceed"
-                    isLoading={isSubmitting}
-                    isDisabled={isDisabled}
-                  />
-                </div>
-
-                {/* Divider */}
                 <div className="relative my-2">
                   <div className="absolute inset-0 flex items-center">
                     <div className="w-full border-t border-gray-200" />

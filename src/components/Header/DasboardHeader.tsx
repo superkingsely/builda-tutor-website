@@ -2,7 +2,6 @@
 
 import { usePathname, useRouter } from "next/navigation"
 import { Search, MessageSquare, Bell, Menu } from "lucide-react"
-import { Input } from "@heroui/react"
 import { Button } from "@/components/ui/button"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import {

@@ -14,6 +14,7 @@ import { CustomButton } from '../Reuseables/Button';
 import { FormField, PasswordField } from '../Form';
 import Link from 'next/link';
 import { Button } from '../ui/button';
+import { useLogin } from "@/hooks/useAuth";
 
 
 
@@ -28,6 +29,8 @@ export const PasswordSchema = createSchema(
 );
 
 const Login = () => {
+  const loginMutation = useLogin();
+
   const router = useRouter();
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -44,10 +47,17 @@ const Login = () => {
     setIsDisabled(!email || !password || !!passwordError || !!emailError);
   }, [email, emailError, password, passwordError]);
 
-  const handleLogin = (e: React.FormEvent) => {
+  const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
-    // login logic here
+
+    if (isDisabled) return;
+
+    loginMutation.mutate({
+      email,
+      password,
+    });
   };
+
 
   return (
     <div className="h-screen relative flex flex-col items-center justify-center pt-20 lg:p-0 lg:px-32">
@@ -175,6 +185,15 @@ const Login = () => {
                           </Link>
                         </div>
                       </div>
+                      <div className="text-center">
+                        <CustomButton
+                          type="submit"
+                          continueText="Proceed"
+                          isLoading={isSubmitting}
+                          isDisabled={isDisabled}
+                        />
+                      </div>
+
                     </form>
                   </TabsContent>
 
@@ -207,6 +226,16 @@ const Login = () => {
                           </Link>
                         </div>
                       </div>
+
+                      <div className="text-center">
+                        <CustomButton
+                          type="submit"
+                          continueText="Proceed"
+                          isLoading={isSubmitting}
+                          isDisabled={isDisabled}
+                        />
+                      </div>
+
                     </form>
                   </TabsContent>
                 </Tabs>
@@ -214,13 +243,6 @@ const Login = () => {
 
 
                 {/* Proceed Button */}
-                <div className="text-center">
-                  <CustomButton
-                    continueText="Proceed"
-                    isLoading={isSubmitting}
-                    isDisabled={isDisabled}
-                  />
-                </div>
 
 
                 <div className="relative my-2">

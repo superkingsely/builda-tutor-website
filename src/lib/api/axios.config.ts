@@ -1,26 +1,21 @@
-// src/lib/api/axios.config.ts
 import axios, {
   AxiosError,
   AxiosInstance,
   InternalAxiosRequestConfig,
 } from "axios";
 
-// API Configuration
 const API_CONFIG = {
-  baseURL: process.env.NEXT_PUBLIC_API_URL || "http://localhost:3000/api",
+  baseURL: process.env.NEXT_PUBLIC_API_URL || "",
   timeout: 30000,
   headers: {
     "Content-Type": "application/json",
   },
 };
 
-// Create axios instance
 const axiosInstance: AxiosInstance = axios.create(API_CONFIG);
 
-// Request interceptor
 axiosInstance.interceptors.request.use(
   (config: InternalAxiosRequestConfig) => {
-    // Get token from localStorage or your preferred storage
     const token =
       typeof window !== "undefined" ? localStorage.getItem("token") : null;
 
@@ -43,12 +38,10 @@ axiosInstance.interceptors.response.use(
       _retry?: boolean;
     };
 
-    // Handle 401 errors (unauthorized)
     if (error.response?.status === 401 && !originalRequest._retry) {
       originalRequest._retry = true;
 
       try {
-        // Attempt to refresh token
         const refreshToken = localStorage.getItem("refreshToken");
         const response = await axios.post(
           `${API_CONFIG.baseURL}/auth/refresh`,

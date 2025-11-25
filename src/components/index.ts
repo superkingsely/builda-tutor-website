@@ -11,7 +11,7 @@ import { AdminSidebar } from "./Header/AdminSidebar";
 import { AdminHeader } from "./Header/AdminHeader";
 
 // Student
-import { StudDashboardLayout } from "./Header/DashboardLayout";
+import { StudDashboardLayout } from "./Student/DashboardLayout";
 import { CoursesLayout } from "./Student/AllCourses";
 import { ProgressReportLayout } from "./Student/ProgressReport";
 import { StudentProfile } from "./Student/StudentProfile";
