@@ -13,6 +13,13 @@ interface LoginData {
   password: string;
 }
 
+interface UpdateProfile {
+  phone: string;
+  username: string;
+  studentName: string;
+  guardianName: string;
+  guardianPhone: string;
+}
 interface AuthResponse {
   token: string;
   refreshToken: string;
@@ -77,12 +84,41 @@ export function useRegister() {
         message: "Registration successful!",
       });
 
-      router.push("/login");
+      router.push("/complete-profile");
     },
     onError: (error) => {
       showToast({
         type: "error",
         message: error.response?.data?.message || "Registration failed",
+      });
+    },
+  });
+}
+
+export function useCompleteProfile() {
+  const router = useRouter();
+
+  return useApiMutation<AuthResponse, UpdateProfile>("/profile", "put", {
+    onSuccess: (data) => {
+      setCookie("auth_token", data.token, {
+        maxAge: 60 * 60 * 24 * 7,
+      });
+      setCookie("refresh_token", data.refreshToken, {
+        maxAge: 60 * 60 * 24 * 30,
+      });
+      setCookie("user_role", data.user.role);
+
+      showToast({
+        type: "success",
+        message: "Profile Updated Successful!",
+      });
+
+      router.push("/login");
+    },
+    onError: (error) => {
+      showToast({
+        type: "error",
+        message: error.response?.data?.message || "Update Failed",
       });
     },
   });
