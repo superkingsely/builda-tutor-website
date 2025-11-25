@@ -1,10 +1,11 @@
-import { queryClient, showToast } from "@/lib";
+import { showToast } from "@/lib";
 import {
   useApiQuery,
   useApiPagination,
   useApiSearch,
   useApiMutation,
 } from "@/lib/api/hooks";
+import { queryClient } from "@/lib/api/query-client";
 import { PaginatedResponse, Student } from "@/types/api";
 import { useState } from "react";
 
