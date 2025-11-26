@@ -7,6 +7,7 @@ const timeout = 30000;
 const apiClient = axios.create({
   baseURL: baseUrl,
   timeout: timeout,
+  //withCredentials: true,
   headers: {
     "Content-Type": "application/json",
   },

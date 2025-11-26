@@ -58,10 +58,10 @@ export function useRegister() {
         message: data.message || "Registration successful! Please login.",
       });
 
-      // Redirect to login page after successful registration
       router.push("/auth/login");
     },
     onError: (error) => {
+      console.error("Registration error:", error);
       showToast({
         type: "error",
         message:

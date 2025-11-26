@@ -61,12 +61,20 @@ const Signup = () => {
 
     if (isDisabled || registerMutation.isPending) return;
 
-    registerMutation.mutate({
-      email,
-      password,
-      phoneNumber: phone,
-    });
+    registerMutation.mutate(
+      {
+        email,
+        password,
+        phoneNumber: phone,
+      },
+      {
+        onError: (error) => {
+          console.error("Mutation error:", error);
+        }
+      }
+    );
   };
+
 
   return (
     <div className="h-screen relative flex flex-col items-center justify-center pt-20 lg:p-0 lg:px-32">
