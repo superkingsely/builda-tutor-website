@@ -1,27 +1,23 @@
-import { getCookie } from "cookies-next/client";
-import api from "./axios-instance";
+"use client";
 
-interface FetcherOptions {
-  method?: "get" | "post" | "put" | "delete" | "patch";
-  body?: unknown;
-  params?: Record<string, any>;
-  headers?: Record<string, string>;
-}
+import { getCookie } from "cookies-next/client";
+import apiClient from "./axios-instance";
 
 export async function fetcher<TResponse>(
   url: string,
-  options?: FetcherOptions
+  options?: {
+    method?: "get" | "post" | "put" | "delete" | "patch";
+    body?: unknown;
+    params?: unknown;
+  }
 ): Promise<TResponse> {
-  const token = getCookie("auth_token");
-
-  const res = await api.request<TResponse>({
+  const res = await apiClient.request<TResponse>({
     url,
     method: options?.method ?? "get",
     data: options?.body,
     params: options?.params,
     headers: {
-      ...options?.headers,
-      ...(token && { Authorization: `Bearer ${token}` }),
+      Authorization: `Bearer ${getCookie("accessToken")}`,
     },
   });
 

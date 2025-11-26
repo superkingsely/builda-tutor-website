@@ -22,11 +22,6 @@ interface CompleteProfileData {
   profileImage?: string;
 }
 
-interface VerifyOtpData {
-  email: string;
-  otp: string;
-}
-
 interface ForgotPasswordData {
   email: string;
 }
@@ -53,116 +48,31 @@ interface AuthResponse {
   };
 }
 
-// Register Hook
 export function useRegister() {
   const router = useRouter();
 
   return useApiMutation<AuthResponse, RegisterData>("/profile", "post", {
     onSuccess: (data) => {
-      // Store temporary auth data
-      setCookie("auth_token", data.data.token, {
-        maxAge: 60 * 60 * 24 * 7, // 7 days
-        path: "/",
-        sameSite: "lax",
-        secure: process.env.NODE_ENV === "production",
-      });
-
-      setCookie("refresh_token", data.data.refreshToken, {
-        maxAge: 60 * 60 * 24 * 30, // 30 days
-        path: "/",
-        sameSite: "lax",
-        secure: process.env.NODE_ENV === "production",
-      });
-
-      setCookie("user_role", data.data.user.role, {
-        maxAge: 60 * 60 * 24 * 7,
-        path: "/",
-        sameSite: "lax",
-      });
-
       showToast({
         type: "success",
-        message: data.message || "Registration successful!",
+        message: data.message || "Registration successful! Please login.",
       });
 
-      // Route to OTP verification
-      router.push("/auth/complete-profile");
+      // Redirect to login page after successful registration
+      router.push("/auth/login");
     },
     onError: (error) => {
       showToast({
         type: "error",
         message:
-          error.response?.data?.message ||
+          error.response?.data?.responseMsg ||
           "Registration failed. Please try again.",
       });
     },
   });
 }
 
-// Verify OTP Hook
-export function useVerifyOtp() {
-  const router = useRouter();
-
-  return useApiMutation<AuthResponse, VerifyOtpData>(
-    "/auth/verify-otp",
-    "post",
-    {
-      onSuccess: (data) => {
-        showToast({
-          type: "success",
-          message: data.message || "Email verified successfully!",
-        });
-
-        // Route to complete profile
-        router.push("/auth/login");
-      },
-      onError: (error) => {
-        showToast({
-          type: "error",
-          message:
-            error.response?.data?.message || "Invalid OTP. Please try again.",
-        });
-      },
-    }
-  );
-}
-
-// Complete Profile Hook
-export function useCompleteProfile() {
-  const router = useRouter();
-
-  return useApiMutation<AuthResponse, CompleteProfileData>(
-    "/auth/profile",
-    "put",
-    {
-      onSuccess: (data) => {
-        // Update user data in cookies
-        setCookie("profile_complete", "true", {
-          maxAge: 60 * 60 * 24 * 7,
-          path: "/",
-        });
-
-        showToast({
-          type: "success",
-          message: data.message || "Profile completed successfully!",
-        });
-
-        // Route to login
-        router.push("/auth/verify");
-      },
-      onError: (error) => {
-        showToast({
-          type: "error",
-          message:
-            error.response?.data?.message ||
-            "Failed to complete profile. Please try again.",
-        });
-      },
-    }
-  );
-}
-
-// Login Hook
+// Login Hook - Checks profile completion and redirects accordingly
 export function useLogin() {
   const router = useRouter();
 
@@ -189,7 +99,6 @@ export function useLogin() {
         sameSite: "lax",
       });
 
-      // Store user data
       setCookie("user_data", JSON.stringify(data.data.user), {
         maxAge: 60 * 60 * 24 * 7,
         path: "/",
@@ -200,16 +109,14 @@ export function useLogin() {
         message: data.message || "Login successful!",
       });
 
-      // Check if profile is complete
       if (
         data.data.user.role === "student" &&
         !data.data.user.profileComplete
       ) {
-        router.push("/auth/complete-profile");
+        router.push("/students/complete-profile");
         return;
       }
 
-      // Redirect based on role
       const roleRoutes: Record<string, string> = {
         student: "/students",
         admin: "/admin",
@@ -222,11 +129,49 @@ export function useLogin() {
       showToast({
         type: "error",
         message:
-          error.response?.data?.message ||
+          error.response?.data?.responseMsg ||
           "Login failed. Please check your credentials.",
       });
     },
   });
+}
+
+export function useCompleteProfile() {
+  const router = useRouter();
+
+  return useApiMutation<AuthResponse, CompleteProfileData>(
+    "/auth/profile",
+    "put",
+    {
+      onSuccess: (data) => {
+        const userData = JSON.parse(
+          (typeof window !== "undefined" &&
+            localStorage.getItem("user_data")) ||
+            "{}"
+        );
+        userData.profileComplete = true;
+
+        setCookie("user_data", JSON.stringify(userData), {
+          maxAge: 60 * 60 * 24 * 7,
+          path: "/",
+        });
+
+        showToast({
+          type: "success",
+          message: data.message || "Profile completed successfully!",
+        });
+        router.push("/students");
+      },
+      onError: (error) => {
+        showToast({
+          type: "error",
+          message:
+            error.response?.data?.responseMsg ||
+            "Failed to complete profile. Please try again.",
+        });
+      },
+    }
+  );
 }
 
 // Forgot Password Hook
@@ -244,14 +189,13 @@ export function useForgotPassword() {
             data.message || "Password reset instructions sent to your email!",
         });
 
-        // Optionally redirect to a confirmation page
         router.push("/auth/login");
       },
       onError: (error) => {
         showToast({
           type: "error",
           message:
-            error.response?.data?.message ||
+            error.response?.data?.responseMsg ||
             "Failed to send reset instructions.",
         });
       },
@@ -278,7 +222,8 @@ export function useResetPassword() {
       onError: (error) => {
         showToast({
           type: "error",
-          message: error.response?.data?.message || "Failed to reset password.",
+          message:
+            error.response?.data?.responseMsg || "Failed to reset password.",
         });
       },
     }
@@ -296,7 +241,6 @@ export function useLogout() {
       deleteCookie("refresh_token");
       deleteCookie("user_role");
       deleteCookie("user_data");
-      deleteCookie("profile_complete");
 
       showToast({
         type: "success",
@@ -311,14 +255,13 @@ export function useLogout() {
       deleteCookie("refresh_token");
       deleteCookie("user_role");
       deleteCookie("user_data");
-      deleteCookie("profile_complete");
 
       router.push("/auth/login");
     },
   });
 }
 
-// Get Current User Hook (for fetching user data)
+// Get Current User Hook
 export function useCurrentUser() {
   const router = useRouter();
 

@@ -1,14 +1,15 @@
 export const apiConfig = {
-  baseUrl: process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:3001/api",
+  baseUrl: process.env.NEXT_PUBLIC_API_URL || "",
   timeout: 30000,
   endpoints: {
     auth: {
       login: "/auth/login",
-      signup: "/auth/signup",
+      signup: "/profile",
       refreshToken: "/auth/refresh-token",
       logout: "/auth/logout",
       verifyOtp: "/auth/verify-otp",
       forgotPassword: "/auth/forgot-password",
+      completeProfile: "/profile",
     },
     student: {
       profile: "/student/profile",

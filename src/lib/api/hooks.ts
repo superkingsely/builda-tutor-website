@@ -9,9 +9,10 @@ import { fetcher } from "./fetcher";
 import { AxiosError } from "axios";
 
 export interface ApiError {
-  message: string;
-  status: number;
+  //message: string;
+  responseCode: number;
   errors?: Record<string, string[]>;
+  responseMsg?: string;
 }
 
 // Generic Query Hook
@@ -40,9 +41,14 @@ export function useApiMutation<TResponse, TVariables = unknown>(
   >
 ) {
   return useMutation<TResponse, AxiosError<ApiError>, TVariables>({
-    mutationFn: (variables) => {
+    mutationFn: (variables, _context) => {
+      // <--- add _context
       const endpoint = typeof url === "function" ? url(variables) : url;
-      return fetcher<TResponse>(endpoint, { method, body: variables });
+
+      return fetcher<TResponse>(endpoint, {
+        method,
+        body: variables,
+      });
     },
     ...options,
   });

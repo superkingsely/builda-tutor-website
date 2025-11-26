@@ -1,6 +1,5 @@
 "use client";
 
-
 import logo from "@/assets/images/logo.png";
 import bgImage from "@/assets/images/auth-bg.png";
 import standingStudent from "@/assets/images/standing-person.png";
@@ -16,7 +15,6 @@ import { Button } from '../ui/button';
 import { EmailSchema, PasswordSchema } from './Login';
 import { useRegister } from "@/hooks/useAuth";
 
-
 export const PhoneSchema = createSchema(
   (value) => /^[0-9]{11}$/.test(value),
   "Phone number must be exactly 11 digits"
@@ -24,9 +22,7 @@ export const PhoneSchema = createSchema(
 
 const Signup = () => {
   const registerMutation = useRegister();
-
   const router = useRouter();
-  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const { value: email, error: emailError, handleChange: handleEmailChange } = useField("", EmailSchema);
   const {
@@ -35,8 +31,6 @@ const Signup = () => {
     handleChange: handlePasswordChange,
   } = useField("", PasswordSchema);
   const { value: phone, error: phoneError, handleChange: handlePhoneChange } = useField("", PhoneSchema);
-
-
 
   const [confirmPassword, setConfirmPassword] = useState("");
   const [isDisabled, setIsDisabled] = useState(true);
@@ -65,7 +59,7 @@ const Signup = () => {
   const handleSignup = async (e: React.FormEvent) => {
     e.preventDefault();
 
-    if (isDisabled) return;
+    if (isDisabled || registerMutation.isPending) return;
 
     registerMutation.mutate({
       email,
@@ -73,7 +67,6 @@ const Signup = () => {
       phoneNumber: phone,
     });
   };
-
 
   return (
     <div className="h-screen relative flex flex-col items-center justify-center pt-20 lg:p-0 lg:px-32">
@@ -109,10 +102,8 @@ const Signup = () => {
         </Link>
       </div>
 
-
       <div className="relative z-10 w-full mx-auto bg-gradient-to-b from-white/70 to-white/40 rounded-b-none rounded-t-4xl md:rounded-3xl shadow-lg h-full md:h-[90vh] lg:overflow-hidden overflow-y-auto">
         <div className="grid grid-cols-1 md:grid-cols-[1fr_1.3fr] h-full">
-
 
           {/* Right Illustration */}
           <div className="hidden md:flex relative overflow-visible items-end justify-end h-full">
@@ -125,11 +116,8 @@ const Signup = () => {
             </div>
           </div>
 
-
-
           {/* Left Login Section */}
-          <div className="bg-white/95 backdrop-blur-sm rounded-l-3xl shadow-2xl p-4 md:p-4 
-          md:px-4 flex flex-col justify-center h-full">
+          <div className="bg-white/95 backdrop-blur-sm rounded-l-3xl shadow-2xl p-4 md:p-4 md:px-4 flex flex-col justify-center h-full">
             <div>
               {/* Header */}
               <div className="flex flex-col lg:flex-row items-center">
@@ -151,9 +139,7 @@ const Signup = () => {
                 </div>
               </div>
 
-
               <div className="pb-4 max-w-md mx-auto">
-
                 <form onSubmit={handleSignup} className="w-full">
                   <div className="grid w-full items-start gap-4 py-4">
                     <FormField
@@ -174,7 +160,6 @@ const Signup = () => {
                       id="phone"
                       type="tel"
                       htmlFor="phone"
-
                       placeholder="Enter phone number"
                       value={phone}
                       onChange={handlePhoneChange}
@@ -183,6 +168,7 @@ const Signup = () => {
                       reqValue="*"
                       required
                     />
+
                     <PasswordField
                       PasswordText="Password"
                       placeholderText="Enter your password"
@@ -196,16 +182,14 @@ const Signup = () => {
                       passwordError={confirmError}
                       handlePasswordChange={setConfirmPassword}
                     />
-
-
                   </div>
 
                   <div className="text-center">
                     <CustomButton
                       type="submit"
                       continueText="Proceed"
-                      isLoading={isSubmitting}
-                      isDisabled={isDisabled}
+                      isLoading={registerMutation.isPending}
+                      isDisabled={isDisabled || registerMutation.isPending}
                     />
                   </div>
                 </form>
@@ -268,7 +252,6 @@ const Signup = () => {
                   </Button>
                 </div>
 
-
                 {/* Sign up link */}
                 <p className="text-center text-sm text-gray-600 pt-2">
                   Already have an account?{" "}
@@ -279,10 +262,8 @@ const Signup = () => {
               </div>
             </div>
           </div>
-
         </div>
       </div>
-
     </div>
   );
 };

@@ -1,10 +1,12 @@
-import axios, { AxiosError, InternalAxiosRequestConfig } from "axios";
+import axios from "axios";
 import { getCookie, setCookie, deleteCookie } from "cookies-next";
-import { apiConfig } from "./config";
 
-const api = axios.create({
-  baseURL: apiConfig.baseUrl,
-  timeout: apiConfig.timeout,
+const baseUrl = process.env.NEXT_PUBLIC_API_URL;
+const timeout = 30000;
+
+const apiClient = axios.create({
+  baseURL: baseUrl,
+  timeout: timeout,
   headers: {
     "Content-Type": "application/json",
   },
@@ -24,35 +26,30 @@ const processQueue = (error: any, token: string | null = null) => {
       prom.resolve(token);
     }
   });
+
   failedQueue = [];
 };
 
-// Request Interceptor
-api.interceptors.request.use(
-  (config: InternalAxiosRequestConfig) => {
+apiClient.interceptors.request.use(
+  (config) => {
     const token = getCookie("auth_token");
     if (token) {
       config.headers.Authorization = `Bearer ${token}`;
     }
+
     return config;
   },
-  (error: AxiosError) => Promise.reject(error)
+  (error) => Promise.reject(error)
 );
 
-// Response Interceptor
-api.interceptors.response.use(
+apiClient.interceptors.response.use(
   (response) => response,
-  async (error: AxiosError) => {
-    const originalRequest = error.config as InternalAxiosRequestConfig & {
-      _retry?: boolean;
-    };
-
+  async (error) => {
+    const originalRequest = error.config;
     const isAuthPage =
       typeof window !== "undefined" &&
-      (window.location.pathname.startsWith("/auth") ||
-        window.location.pathname === "/");
+      window.location.pathname.startsWith("/auth");
 
-    // Handle 401 Unauthorized
     if (
       error.response?.status === 401 &&
       !originalRequest._retry &&
@@ -64,7 +61,7 @@ api.interceptors.response.use(
         })
           .then((token) => {
             originalRequest.headers.Authorization = `Bearer ${token}`;
-            return api(originalRequest);
+            return apiClient(originalRequest);
           })
           .catch((err) => Promise.reject(err));
       }
@@ -75,16 +72,19 @@ api.interceptors.response.use(
       const refreshToken = getCookie("refresh_token");
 
       if (!refreshToken) {
-        clearAuthData();
-        redirectToLogin();
+        deleteCookie("auth_token");
+        deleteCookie("refresh_token");
+        deleteCookie("user_data");
+        if (typeof window !== "undefined") {
+          window.location.href = "/auth/login";
+        }
         return Promise.reject(error);
       }
 
       try {
-        const response = await axios.post(
-          `${apiConfig.baseUrl}${apiConfig.endpoints.auth.refreshToken}`,
-          { refreshToken }
-        );
+        const response = await axios.post(`${baseUrl}/auth/refresh-token`, {
+          refreshToken,
+        });
 
         const newToken = response.data.data.token;
 
@@ -95,43 +95,37 @@ api.interceptors.response.use(
           secure: process.env.NODE_ENV === "production",
         });
 
+        if (typeof window !== "undefined" && (window as any).updateAuthToken) {
+          (window as any).updateAuthToken(newToken);
+        }
+
         processQueue(null, newToken);
 
         originalRequest.headers.Authorization = `Bearer ${newToken}`;
-        return api(originalRequest);
+        return apiClient(originalRequest);
       } catch (refreshError) {
         processQueue(refreshError, null);
-        clearAuthData();
-        redirectToLogin();
+        deleteCookie("auth_token");
+        deleteCookie("refresh_token");
+        deleteCookie("user_data");
+        if (typeof window !== "undefined") {
+          window.location.href = "/auth/login";
+        }
         return Promise.reject(refreshError);
       } finally {
         isRefreshing = false;
       }
     }
 
-    // Handle 403 Forbidden
-    if (error.response?.status === 403 && !isAuthPage) {
-      if (typeof window !== "undefined") {
-        window.location.href = "/403";
+    if (error.response?.status === 403) {
+      if (typeof window !== "undefined" && !isAuthPage) {
+        window.location.href = "/404";
       }
+      return Promise.reject(error);
     }
 
     return Promise.reject(error);
   }
 );
 
-// Helper functions
-const clearAuthData = () => {
-  deleteCookie("auth_token");
-  deleteCookie("refresh_token");
-  deleteCookie("user_data");
-  deleteCookie("user_role");
-};
-
-const redirectToLogin = () => {
-  if (typeof window !== "undefined") {
-    window.location.href = "/auth/login";
-  }
-};
-
-export default api;
+export default apiClient;
