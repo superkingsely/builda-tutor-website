@@ -9,21 +9,19 @@ interface ContinueBtnProps {
   isLoading?: boolean;
   isDisabled?: boolean;
   continueText?: string;
-  resetText?: string;
-  onReset?: () => void;
+  onClick?: () => void;
 }
 
 export const CustomButton: React.FC<ContinueBtnProps> = ({
   type = "submit",
-  isLoading,
-  isDisabled,
+  isLoading = false,
+  isDisabled = false,
   continueText = "Proceed",
-  onReset,
+  onClick,
 }) => {
   return (
     <div className="w-full flex items-center justify-center gap-4">
       <div className="w-full">
-
         <Button
           role="button"
           type={type}
@@ -31,15 +29,15 @@ export const CustomButton: React.FC<ContinueBtnProps> = ({
           size="lg"
           isLoading={isLoading}
           isDisabled={isLoading || isDisabled}
+          onPress={onClick}
           className={cn(
             "w-full text-white font-semibold py-2 px-8 text-lg rounded-md cursor-pointer flex items-center justify-center gap-2",
-            "bg-primary",
-            isLoading && "opacity-50 cursor-not-allowed"
+            "bg-primary hover:bg-primary/90",
+            (isLoading || isDisabled) && "opacity-50 cursor-not-allowed"
           )}
         >
-          {continueText}
+          {isLoading ? "Loading..." : continueText}
         </Button>
-
       </div>
     </div>
   );

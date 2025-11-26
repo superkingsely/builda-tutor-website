@@ -30,7 +30,7 @@ const PasswordField: React.FC<PasswordInputProps> = ({
   };
 
   return (
-    <div className="flex flex-col space-y-1.5">
+    <div className="flex flex-col">
       <div className="flex items-center">
         <Label htmlFor={PasswordText}
           className={cn(`text-base text-dark font-normal`,)}>
@@ -52,18 +52,14 @@ const PasswordField: React.FC<PasswordInputProps> = ({
         variant="bordered"
         classNames={{
           inputWrapper: [
-            "group-data-[focus=true]:border-black",
-            "data-[hover=true]:border-black data-[disabled=true]:data-[hover=true]:border-gray-300",
-            "data-[disabled=true]:bg-gray-100",
-            "data-[disabled=true]:border-gray-300",
-            "data-[disabled=true]:opacity-50",
-            "data-[disabled=true]:cursor-not-allowed",
-            "rounded-lg border-1 border-gray-300  py-1.5 lg:py-2.5 shadow-sm"
+
+            "border border-gray-300 rounded-lg text-sm py-2.5 lg:py-3.5 shadow-sm",
+            "focus-within:border-black data-[hover=true]:border-black",
+            "data-[disabled=true]:bg-gray-100 data-[disabled=true]:border-gray-300 data-[disabled=true]:opacity-50 data-[disabled=true]:cursor-not-allowed",
           ],
           input: [
-            "data-[disabled=true]:text-gray-400",
-            "data-[disabled=true]:placeholder-gray-300",
-            "data-[disabled=true]:cursor-not-allowed"
+            "outline-none border-none focus:ring-0",
+            "data-[disabled=true]:text-gray-400 data-[disabled=true]:placeholder-gray-300",
           ],
         }}
         isInvalid={!!passwordError}
@@ -72,7 +68,7 @@ const PasswordField: React.FC<PasswordInputProps> = ({
         onChange={(e: ChangeEvent<HTMLInputElement>) =>
           handlePasswordChange(e.target.value)
         }
-        size="md"
+        size="lg"
         radius="sm"
         endContent={
           <button
@@ -81,9 +77,9 @@ const PasswordField: React.FC<PasswordInputProps> = ({
             onClick={toggleVisibility}
           >
             {isVisible ? (
-              <EyeOff className="text-2xl text-default-400 pointer-events-none" />
+              <EyeOff className="text-xl text-default-400 pointer-events-none" />
             ) : (
-              <Eye className="text-2xl text-default-400 pointer-events-none" />
+              <Eye className="text-xl text-default-400 pointer-events-none" />
             )}
           </button>
         }
