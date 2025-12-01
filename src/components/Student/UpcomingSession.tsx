@@ -30,11 +30,11 @@ export function UpcomingSessions({ className = "" }: { className?: string }) {
 
       <div className="space-y-3">
         {sessions.map((session) => (
-          <Card key={session.id} className={`p-2 lg:p-4 border-0 mx-auto`}
+          <Card key={session.id} className={`p-2 lg:p-3 border-0 mx-auto`}
             style={{ backgroundColor: session.color }}>
             <div className="flex items-center justify-between ">
               <div className="flex items-center justify-center gap-3">
-                <div className="w-8 h-8 lg:w-10 lg:h-10 rounded-lg bg-white/80 flex items-center justify-center flex-shrink-0">
+                <div className="w-6 h-6 lg:w-8 lg:h-8 rounded-lg bg-white/80 flex items-center justify-center flex-shrink-0">
                   <Video className="h-5 w-5 text-foreground" />
                 </div>
                 <div>

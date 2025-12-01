@@ -6,12 +6,14 @@ import { Lock, Star } from "lucide-react"
 import { useState, useEffect } from "react"
 import { getYouTubeThumbnail } from "@/lib/youtube"
 import { CourseItem } from "@/hooks"
+import { useRouter } from "next/navigation"
 
 interface CourseCardProps {
   course: CourseItem
 }
 
 export function CourseCard({ course }: CourseCardProps) {
+  const router = useRouter()
   const [imgError, setImgError] = useState(false)
   const [imgSrc, setImgSrc] = useState<string>("")
 
@@ -29,11 +31,15 @@ export function CourseCard({ course }: CourseCardProps) {
     }
   }, [course.url]);
 
-
+  const handleCardClick = () => {
+    router.push(`/students/courses/${course._id}`)
+  }
 
   return (
-    <Card className="relative overflow-hidden rounded-2xl group aspect-video">
-
+    <Card
+      className="relative overflow-hidden rounded-2xl group aspect-video cursor-pointer hover:shadow-xl transition-shadow"
+      onClick={handleCardClick}
+    >
       {/* Background Image */}
       {!imgError && imgSrc ? (
         <figure className="w-full h-full aspect-video">
@@ -43,7 +49,6 @@ export function CourseCard({ course }: CourseCardProps) {
             className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
           />
         </figure>
-
       ) : (
         <div className="absolute inset-0 w-full h-full bg-gradient-to-br from-gray-200 to-gray-300 flex items-center justify-center">
           <span className="text-gray-500 text-lg font-semibold">No Thumbnail</span>
@@ -61,13 +66,14 @@ export function CourseCard({ course }: CourseCardProps) {
           border: "1px solid rgba(255, 255, 255, 0.3)",
         }}
       >
-        <h4 className="font-semibold text-gray-900/90 text-base lg:text-[18px] mb-1 drop-shadow-md">
-          {course.title}</h4>
+        <h4 className="font-semibold text-gray-900/90 text-base lg:text-[18px] mb-1 drop-shadow-md line-clamp-2">
+          {course.title}
+        </h4>
 
         {/* Avatars, Rating & Status */}
         <div className="flex items-center justify-between mt-2">
           <div className="flex space-x-4 items-center justify-center">
-            <div className="flex -space-x-2 ">
+            <div className="flex -space-x-2">
               <Avatar className="h-6 w-6 border-2 border-card">
                 <AvatarImage src="/diverse-group-profile.png" alt="Instructor" />
                 <AvatarFallback className="bg-primary text-primary-foreground text-xs">AV</AvatarFallback>
@@ -102,7 +108,6 @@ export function CourseCard({ course }: CourseCardProps) {
           </div>
         </div>
       </div>
-
     </Card>
   )
 }

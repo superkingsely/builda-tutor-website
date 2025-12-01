@@ -9,6 +9,7 @@ import { Plus } from "lucide-react";
 import { CreateCourse } from "./CreateCourse";
 import { useDisclosure } from "@heroui/react";
 import { AddButton } from "../Reuseables/AddReuseable";
+import { useGetCourses } from "@/hooks";
 
 const filters = [
   { label: "All" },
@@ -17,10 +18,16 @@ const filters = [
 ];
 
 const AllCoursesAdmin = () => {
-  const [currentPage, setCurrentPage] = useState(1)
   const [selectedFilter, setSelectedFilter] = useState("All");
   const { isOpen, onOpen, onOpenChange, onClose } = useDisclosure();
 
+  const [currentPage, setCurrentPage] = useState(1)
+  const limit = 6
+
+  const { data, isLoading, isError } = useGetCourses(currentPage, limit)
+
+  const courses = data?.courses || []
+  const totalPages = data?.totalPages || 1
 
   return (
     <>
@@ -41,8 +48,13 @@ const AllCoursesAdmin = () => {
             className="bg-black text-white"
           />
         </div>
-        <CourseGrid currentPage={currentPage} />
-        <Pagination currentPage={currentPage} onPageChange={setCurrentPage} color="black" />
+        <CourseGrid courses={courses} isLoading={isLoading} isError={isError} />
+        <Pagination
+          currentPage={currentPage}
+          onPageChange={setCurrentPage}
+          totalPages={totalPages}
+          color="black"
+        />
       </div>
       <CreateCourse isOpen={isOpen} onOpenChange={onOpenChange} onClose={onClose} />
     </>

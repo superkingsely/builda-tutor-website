@@ -6,6 +6,12 @@ import { apiConfig, buildEndpoint } from "@/lib/api/config";
 import { getCookie } from "cookies-next/client";
 import { useMemo } from "react";
 
+export interface BaseApiResponse<T = any> {
+  responseCode: string;
+  responseMsg: string;
+  responseData: T;
+}
+
 export interface CourseItem {
   _id: string;
   category: string;
@@ -17,26 +23,12 @@ export interface CourseItem {
   status?: string;
 }
 
-export interface CourseApiResponse {
-  responseCode: string;
-  responseMsg: string;
-  responseData: {
-    categories: string[][];
-    courses: CourseItem[];
-    totalPages?: number;
-    currentPage?: number;
-    totalItems?: number;
-  };
-}
-
-interface StudentProgress {
-  id: number;
-  courseId: number;
-  courseName: string;
-  progress: number;
-  completedLessons: number;
-  totalLessons: number;
-  lastAccessed: string;
+export interface CourseApiResponseData {
+  categories: string[][];
+  courses: CourseItem[];
+  totalPages?: number;
+  currentPage?: number;
+  totalItems?: number;
 }
 
 interface Quiz {
@@ -49,19 +41,69 @@ interface Quiz {
   score?: number;
 }
 
-// Get student courses with pagination
+export interface Lesson {
+  _id: string;
+  title: string;
+  videoUrl?: string;
+  serialNum: number;
+  moduleId: string;
+  duration?: string; // optional if your API adds it later
+  order?: number; // optional, for UI numbering
+}
+
+export interface Module {
+  _id: string;
+  title: string;
+  sequenceNum: number;
+  courseId: string;
+  lessons: Lesson[];
+}
+
+export interface CourseDetailItem {
+  _id: string;
+  category: string;
+  title: string;
+  description: string;
+  examRequired: boolean;
+  difficulty: string;
+  duration: string;
+  url: string;
+  price: number;
+  ratings: number;
+  reviewCount: number;
+  modules: Module[];
+  instructor?: string;
+  whatYouWillLearn?: string[];
+  requirements?: string[];
+}
+
+export interface StudentProgress {
+  courseId: string;
+  courseTitle: string;
+  courseImgUrl: string;
+  totalLessons: number;
+  completedLessons: number;
+  percentage: string;
+  difficulty: string;
+  duration: string;
+  examRequired: boolean;
+  examPassed: boolean;
+  isCourseCompleted: boolean;
+}
+
+export type CourseApiResponse = BaseApiResponse<CourseApiResponseData>;
+export type CourseProgressResponse = BaseApiResponse<StudentProgress[]>;
+export type CourseDetailResponse = BaseApiResponse<CourseDetailItem>;
+
 export function useGetCourses(page: number = 1, limit: number = 6) {
   const token = getCookie("auth_token");
 
   const query = useApiQuery<CourseApiResponse>(
     ["courses"],
     apiConfig.endpoints.student.courses,
-    {
-      enabled: !!token, // prevents fetch before login
-    }
+    { enabled: !!token }
   );
 
-  // Hybrid pagination: backend-first, fallback to frontend
   const processed = useMemo(() => {
     const data = query.data?.responseData;
     if (!data) return null;
@@ -69,7 +111,6 @@ export function useGetCourses(page: number = 1, limit: number = 6) {
     const backendPaginated =
       data.totalPages !== undefined && data.currentPage !== undefined;
 
-    // Use backend pagination if available
     if (backendPaginated) {
       return {
         categories: data.categories,
@@ -79,7 +120,7 @@ export function useGetCourses(page: number = 1, limit: number = 6) {
       };
     }
 
-    // Fallback: Frontend pagination
+    // Frontend fallback pagination
     const start = (page - 1) * limit;
     const end = start + limit;
 
@@ -93,21 +134,70 @@ export function useGetCourses(page: number = 1, limit: number = 6) {
 
   return {
     ...query,
-    data: processed, // override with hybrid pagination layer
+    data: processed,
   };
 }
 
-// Get student progress
-export function useGetStudentProgress(page: number = 1, limit: number = 6) {
-  return useApiPagination<PaginatedResponse<StudentProgress>>(
-    ["student", "progress"],
-    apiConfig.endpoints.student.progress,
-    page,
-    limit
+export function useGetCourseById(courseId: string) {
+  return useApiQuery<CourseDetailResponse>(
+    ["course", courseId],
+    buildEndpoint(apiConfig.endpoints.student.courseById, courseId),
+    {
+      enabled: !!courseId,
+    }
   );
 }
 
-// Get single progress by ID
+export function useRegisterCourse(courseId: string) {
+  const token = getCookie("auth_token");
+
+  const query = useApiQuery<BaseApiResponse>(
+    ["register-course", courseId],
+    buildEndpoint(apiConfig.endpoints.student.registerCourse, courseId),
+    { enabled: false } // manual call only
+  );
+
+  // Wrap the manual trigger
+  const register = async () => {
+    try {
+      const result = await query.refetch();
+      const data = result.data;
+
+      if (data) {
+        showToast({
+          type: "success",
+          message: data.responseData || "Course registration successful!",
+        });
+      } else {
+        showToast({
+          type: "error",
+          message: "No response from server.",
+        });
+      }
+    } catch (error: any) {
+      showToast({
+        type: "error",
+        message:
+          error.response?.data?.responseMsg || "Failed to register for course",
+      });
+    }
+  };
+
+  return { ...query, register };
+}
+
+export function useGetCoursesProgress() {
+  const token = getCookie("auth_token");
+
+  return useApiQuery<CourseProgressResponse>(
+    ["courses-progress"],
+    apiConfig.endpoints.student.courseProgress,
+    {
+      enabled: !!token,
+    }
+  );
+}
+
 export function useGetStudentProgressById(id: string) {
   return useApiQuery<StudentProgress>(
     ["student", "progress", id],

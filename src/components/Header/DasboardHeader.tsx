@@ -13,6 +13,9 @@ import {
   DropdownMenuLabel,
 } from "@/components/ui/dropdown-menu"
 import SearchInput from "../Form/SearchInput"
+import { getCookie } from "cookies-next/client"
+import { useEffect, useState } from "react"
+import { useLogout } from "@/hooks"
 
 interface DashboardHeaderProps {
   onMenuClick: () => void
@@ -22,16 +25,33 @@ export function DashboardHeader({ onMenuClick }: DashboardHeaderProps) {
   const pathname = usePathname()
   const router = useRouter();
 
+
+  const [user, setUser] = useState<any>(null)
+
+  useEffect(() => {
+    const stored = getCookie("user_data")
+    if (stored) {
+      try {
+        setUser(JSON.parse(stored as string))
+      } catch (error) {
+        console.error("Failed to parse user_data cookie", error)
+      }
+    }
+  }, [])
+
+
   const pageTitles: Record<string, string> = {
     "/students/courses": "My Courses",
     "/students/progress-report": "Progress Report",
     "/students/profile": "My Profile",
     "/students/messages": "Messages",
     "/students/delete-account": "Delete",
-    "/students": "Hey David 👋",
+    "/students": "Hey {{name}} 👋",
   }
 
-  const pageTitle = pageTitles[pathname] || "Hey David 👋"
+  const pageTitle = pageTitles[pathname]
+    ? pageTitles[pathname].replace("{{name}}", user?.studentName?.split(" ")[0] || "Student")
+    : `Hey ${user?.studentName?.split(" ")[0] || "Student"} 👋`
 
   const handleEdit = () => {
     router.push("/students/profile")
@@ -42,11 +62,8 @@ export function DashboardHeader({ onMenuClick }: DashboardHeaderProps) {
   const handleDelete = () => {
     router.push("/students/delete-account")
   }
+  const { logout } = useLogout();
 
-  const handleLogout = () => {
-    console.log("Logout clicked")
-
-  }
 
   return (
     <header className="sticky top-0 z-30 bg-card">
@@ -83,13 +100,17 @@ export function DashboardHeader({ onMenuClick }: DashboardHeaderProps) {
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <button className="flex items-center gap-2 focus:outline-none">
-                <p className="hidden sm:block">John Doe</p>
+                <p className="hidden sm:block">{user?.username ?? "Student"}</p>
                 <Avatar className="h-9 w-9 md:h-10 md:w-10">
-                  <AvatarImage src="/diverse-group-profile.png" alt="David" />
-                  <AvatarFallback className="bg-primary text-primary-foreground">
-                    D
+                  <AvatarImage
+                    src={user?.avatar || "/diverse-group-profile.png"}
+                    alt={user?.studentName || "User"}
+                  />
+                  <AvatarFallback>
+                    {user?.studentName?.charAt(0) || "S"}
                   </AvatarFallback>
                 </Avatar>
+
               </button>
             </DropdownMenuTrigger>
 
@@ -98,7 +119,7 @@ export function DashboardHeader({ onMenuClick }: DashboardHeaderProps) {
               <DropdownMenuSeparator />
               <DropdownMenuItem onClick={handleEdit} className="cursor-pointer">Edit Profile</DropdownMenuItem>
               <DropdownMenuItem onClick={handleDelete} className="cursor-pointer">Delete Profile</DropdownMenuItem>
-              <DropdownMenuItem onClick={handleLogout} className="cursor-pointer">Logout</DropdownMenuItem>
+              <DropdownMenuItem onClick={logout} className="cursor-pointer">Logout</DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
         </div>

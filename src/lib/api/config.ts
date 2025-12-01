@@ -15,8 +15,9 @@ export const apiConfig = {
     student: {
       profile: "/student/profile",
       courses: "/courses",
-      courseById: (id: string) => `/courses/${id}`,
-      progress: "/progress/all",
+      courseById: (id: string) => `/courses/full-data/${id}`,
+      registerCourse: (id: string) => `/courses/register/${id}`,
+      courseProgress: "/progress/all",
       progressById: (id: string) => `/progress/${id}`,
       quiz: "/quiz",
       quizById: (id: string) => `/quiz/${id}`,

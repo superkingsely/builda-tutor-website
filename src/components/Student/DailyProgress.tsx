@@ -1,9 +1,21 @@
 "use client"
 
 import courseImg from "@/assets/images/empty-card.png"
+import { StudentProgress } from "@/hooks";
 
+interface DialyCoursesProgProps {
+  className?: string;
+  coursesProgress: StudentProgress[];
+  isLoading: boolean;
+  isError: boolean;
+}
 
-export function DailyProgress() {
+export function DailyProgress({
+  className = "",
+  coursesProgress,
+  isLoading,
+  isError,
+}: DialyCoursesProgProps) {
   return (
     <div className="bg-card border border-border rounded-xl p-6">
       <h3 className="text-lg font-bold text-foreground mb-4">Daily Progress</h3>
