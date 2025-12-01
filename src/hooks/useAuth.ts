@@ -2,6 +2,7 @@ import { useApiMutation } from "@/lib/api/hooks";
 import { useRouter } from "next/navigation";
 import { setCookie, deleteCookie } from "cookies-next";
 import { showToast } from "@/lib/showNotification";
+import { AxiosError } from "axios";
 
 interface RegisterData {
   email: string;
@@ -22,16 +23,6 @@ interface CompleteProfileData {
   profileImage?: string;
 }
 
-interface ForgotPasswordData {
-  email: string;
-}
-
-interface ResetPasswordData {
-  email: string;
-  token: string;
-  newPassword: string;
-}
-
 interface AuthResponse {
   success: boolean;
   message: string;
@@ -48,46 +39,102 @@ interface AuthResponse {
   };
 }
 
+// Helper function to get user-friendly error messages
+const getErrorMessage = (error: any): string => {
+  console.log("Registration error:", error);
+
+  // Check if it's a timeout error
+  if (error?.code === "ECONNABORTED") {
+    return "Request timeout. Please check your internet connection and try again.";
+  }
+
+  // Check if it's a network error
+  if (error?.message === "Network Error") {
+    return "Network error. Please check your internet connection.";
+  }
+
+  // Check for API response errors
+  if (error?.response?.data?.responseMsg) {
+    return error.response.data.responseMsg;
+  }
+
+  if (error?.response?.data?.message) {
+    return error.response.data.message;
+  }
+
+  // Check for validation errors
+  if (error?.response?.data?.errors) {
+    const errors = error.response.data.errors;
+    const firstError = Object.values(errors)[0];
+    if (Array.isArray(firstError)) {
+      return firstError[0];
+    }
+  }
+
+  // Status-based messages
+  if (error?.response?.status === 400) {
+    return "Invalid request. Please check your input.";
+  }
+
+  if (error?.response?.status === 409) {
+    return "This email is already registered. Please login instead.";
+  }
+
+  if (error?.response?.status === 500) {
+    return "Server error. Please try again later.";
+  }
+
+  // Default message
+  return "Registration failed. Please try again.";
+};
+
 export function useRegister() {
   const router = useRouter();
 
   return useApiMutation<AuthResponse, RegisterData>("/profile", "post", {
     onSuccess: (data) => {
+      console.log("Registration successful:", data);
+
       showToast({
         type: "success",
         message: data.message || "Registration successful! Please login.",
+        duration: 3000,
       });
 
-      router.push("/auth/login");
+      // Small delay before redirect to ensure toast is visible
+      setTimeout(() => {
+        router.push("/auth/login");
+      }, 1000);
     },
     onError: (error) => {
-      console.error("Registration error:", error);
+      console.log("Mutation error:", error);
+
+      const errorMessage = getErrorMessage(error);
+
       showToast({
         type: "error",
-        message:
-          error.response?.data?.responseMsg ||
-          "Registration failed. Please try again.",
+        message: errorMessage,
+        duration: 4000,
       });
     },
   });
 }
 
-// Login Hook - Checks profile completion and redirects accordingly
+// Login Hook
 export function useLogin() {
   const router = useRouter();
 
   return useApiMutation<AuthResponse, LoginData>("/auth/login", "post", {
     onSuccess: (data) => {
-      // Store auth tokens
       setCookie("auth_token", data.data.token, {
-        maxAge: 60 * 60 * 24 * 7, // 7 days
+        maxAge: 60 * 60 * 24 * 7,
         path: "/",
         sameSite: "lax",
         secure: process.env.NODE_ENV === "production",
       });
 
       setCookie("refresh_token", data.data.refreshToken, {
-        maxAge: 60 * 60 * 24 * 30, // 30 days
+        maxAge: 60 * 60 * 24 * 30,
         path: "/",
         sameSite: "lax",
         secure: process.env.NODE_ENV === "production",
@@ -113,7 +160,7 @@ export function useLogin() {
         data.data.user.role === "student" &&
         !data.data.user.profileComplete
       ) {
-        router.push("/students/complete-profile");
+        router.push("/auth/complete-profile");
         return;
       }
 
@@ -126,11 +173,12 @@ export function useLogin() {
       router.push(roleRoutes[data.data.user.role] || "/");
     },
     onError: (error) => {
+      const errorMessage = getErrorMessage(error);
+
       showToast({
         type: "error",
-        message:
-          error.response?.data?.responseMsg ||
-          "Login failed. Please check your credentials.",
+        message: errorMessage,
+        duration: 4000,
       });
     },
   });
@@ -160,83 +208,27 @@ export function useCompleteProfile() {
           type: "success",
           message: data.message || "Profile completed successfully!",
         });
+
         router.push("/students");
       },
       onError: (error) => {
+        const errorMessage = getErrorMessage(error);
+
         showToast({
           type: "error",
-          message:
-            error.response?.data?.responseMsg ||
-            "Failed to complete profile. Please try again.",
+          message: errorMessage,
+          duration: 4000,
         });
       },
     }
   );
 }
 
-// Forgot Password Hook
-export function useForgotPassword() {
-  const router = useRouter();
-
-  return useApiMutation<AuthResponse, ForgotPasswordData>(
-    "/auth/forgot-password",
-    "post",
-    {
-      onSuccess: (data) => {
-        showToast({
-          type: "success",
-          message:
-            data.message || "Password reset instructions sent to your email!",
-        });
-
-        router.push("/auth/login");
-      },
-      onError: (error) => {
-        showToast({
-          type: "error",
-          message:
-            error.response?.data?.responseMsg ||
-            "Failed to send reset instructions.",
-        });
-      },
-    }
-  );
-}
-
-// Reset Password Hook
-export function useResetPassword() {
-  const router = useRouter();
-
-  return useApiMutation<AuthResponse, ResetPasswordData>(
-    "/auth/reset-password",
-    "post",
-    {
-      onSuccess: (data) => {
-        showToast({
-          type: "success",
-          message: data.message || "Password reset successful!",
-        });
-
-        router.push("/auth/login");
-      },
-      onError: (error) => {
-        showToast({
-          type: "error",
-          message:
-            error.response?.data?.responseMsg || "Failed to reset password.",
-        });
-      },
-    }
-  );
-}
-
-// Logout Hook
 export function useLogout() {
   const router = useRouter();
 
   return useApiMutation<AuthResponse, void>("/auth/logout", "post", {
     onSuccess: () => {
-      // Clear all auth cookies
       deleteCookie("auth_token");
       deleteCookie("refresh_token");
       deleteCookie("user_role");
@@ -250,7 +242,6 @@ export function useLogout() {
       router.push("/auth/login");
     },
     onError: () => {
-      // Clear cookies even on error
       deleteCookie("auth_token");
       deleteCookie("refresh_token");
       deleteCookie("user_role");
@@ -259,21 +250,4 @@ export function useLogout() {
       router.push("/auth/login");
     },
   });
-}
-
-// Get Current User Hook
-export function useCurrentUser() {
-  const router = useRouter();
-
-  const clearAuthAndRedirect = () => {
-    deleteCookie("auth_token");
-    deleteCookie("refresh_token");
-    deleteCookie("user_role");
-    deleteCookie("user_data");
-    router.push("/auth/login");
-  };
-
-  return {
-    clearAuthAndRedirect,
-  };
 }

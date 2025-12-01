@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Geist, Roboto, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { Providers, ReactQueryProvider } from "@/providers";
+import { Toaster } from "sonner";
 
 const robotoSans = Roboto({
   variable: "--font-roboto-sans",
@@ -29,6 +30,7 @@ export default function RootLayout({
             <main>
               {children}
             </main>
+            <Toaster position="top-center" richColors closeButton />
           </ReactQueryProvider>
         </Providers>
       </body>

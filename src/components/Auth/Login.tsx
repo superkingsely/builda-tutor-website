@@ -32,7 +32,6 @@ const Login = () => {
   const loginMutation = useLogin();
 
   const router = useRouter();
-  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const { value: email, error: emailError, handleChange: handleEmailChange } = useField("", EmailSchema);
   const {
@@ -50,11 +49,16 @@ const Login = () => {
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
 
-    if (isDisabled) return;
+    if (isDisabled || loginMutation.isPending) return;
+
 
     loginMutation.mutate({
       email,
       password,
+    }, {
+      onError: (error) => {
+        console.error("Mutation error:", error);
+      }
     });
   };
 
@@ -189,8 +193,8 @@ const Login = () => {
                         <CustomButton
                           type="submit"
                           continueText="Proceed"
-                          isLoading={isSubmitting}
-                          isDisabled={isDisabled}
+                          isLoading={loginMutation.isPending}
+                          isDisabled={isDisabled || loginMutation.isPending}
                         />
                       </div>
 
@@ -228,11 +232,12 @@ const Login = () => {
                       </div>
 
                       <div className="text-center">
+
                         <CustomButton
                           type="submit"
                           continueText="Proceed"
-                          isLoading={isSubmitting}
-                          isDisabled={isDisabled}
+                          isLoading={loginMutation.isPending}
+                          isDisabled={isDisabled || loginMutation.isPending}
                         />
                       </div>
 
