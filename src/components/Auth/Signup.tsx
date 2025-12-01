@@ -7,7 +7,6 @@ import overlayBg from "@/assets/images/overlay-bg.png";
 import logoWhite from "@/assets/images/logo-white.png";
 import React, { useEffect, useState } from 'react';
 import { createSchema, useField } from '@/lib';
-import { useRouter } from 'next/navigation';
 import { CustomButton } from '../Reuseables/Button';
 import { FormField, PasswordField } from '../Form';
 import Link from 'next/link';
@@ -22,7 +21,6 @@ export const PhoneSchema = createSchema(
 
 const Signup = () => {
   const registerMutation = useRegister();
-  const router = useRouter();
 
   const { value: email, error: emailError, handleChange: handleEmailChange } = useField("", EmailSchema);
   const {
@@ -61,6 +59,8 @@ const Signup = () => {
 
     if (isDisabled || registerMutation.isPending) return;
 
+    console.log("Submitting registration:", { email, phone });
+
     registerMutation.mutate({
       email,
       password,
@@ -70,7 +70,6 @@ const Signup = () => {
 
   return (
     <div className="h-screen relative flex flex-col items-center justify-center pt-20 lg:p-0 lg:px-32">
-      {/* Background Image */}
       <div
         className="absolute inset-0 bg-cover bg-center bg-no-repeat"
         style={{
@@ -80,7 +79,6 @@ const Signup = () => {
         }}
       />
 
-      {/* Orange Overlay */}
       <div
         className="absolute inset-0"
         style={{
@@ -90,7 +88,6 @@ const Signup = () => {
         }}
       />
 
-      {/* mobile logo */}
       <div className="md:hidden absolute top-6 left-1/2 -translate-x-1/2 z-30 flex flex-col items-center justify-center space-y-4">
         <Link href="/">
           <img
@@ -105,7 +102,6 @@ const Signup = () => {
       <div className="relative z-10 w-full mx-auto bg-gradient-to-b from-white/70 to-white/40 rounded-b-none rounded-t-4xl md:rounded-3xl shadow-lg h-full md:h-[90vh] lg:overflow-hidden overflow-y-auto">
         <div className="grid grid-cols-1 md:grid-cols-[1fr_1.3fr] h-full">
 
-          {/* Right Illustration */}
           <div className="hidden md:flex relative overflow-visible items-end justify-end h-full">
             <div className="absolute bottom-0 md:-right-28 lg:-right-60 z-30">
               <img
@@ -116,10 +112,8 @@ const Signup = () => {
             </div>
           </div>
 
-          {/* Left Login Section */}
           <div className="bg-white/95 backdrop-blur-sm rounded-l-3xl shadow-2xl p-4 md:p-4 md:px-4 flex flex-col justify-center h-full">
             <div>
-              {/* Header */}
               <div className="flex flex-col lg:flex-row items-center">
                 <div className="hidden lg:flex items-start">
                   <img
@@ -140,6 +134,15 @@ const Signup = () => {
               </div>
 
               <div className="pb-4 max-w-md mx-auto">
+                {/* Show loading message when request is pending */}
+                {registerMutation.isPending && (
+                  <div className="mb-4 p-3 bg-blue-50 border border-blue-200 rounded-lg">
+                    <p className="text-sm text-blue-800 text-center">
+                      Creating your account... This may take a moment.
+                    </p>
+                  </div>
+                )}
+
                 <form onSubmit={handleSignup} className="w-full">
                   <div className="grid w-full items-start gap-4 py-4">
                     <FormField
@@ -153,6 +156,7 @@ const Signup = () => {
                       isInvalid={!!emailError}
                       errorMessage={emailError}
                       reqValue="*"
+                      disabled={registerMutation.isPending}
                     />
 
                     <FormField
@@ -167,6 +171,7 @@ const Signup = () => {
                       errorMessage={phoneError}
                       reqValue="*"
                       required
+                      disabled={registerMutation.isPending}
                     />
 
                     <PasswordField
@@ -187,7 +192,7 @@ const Signup = () => {
                   <div className="text-center">
                     <CustomButton
                       type="submit"
-                      continueText="Proceed"
+                      continueText={registerMutation.isPending ? "Creating Account..." : "Proceed"}
                       isLoading={registerMutation.isPending}
                       isDisabled={isDisabled || registerMutation.isPending}
                     />
@@ -204,10 +209,10 @@ const Signup = () => {
                 </div>
 
                 <div className="grid grid-cols-3 gap-3">
-                  {/* Google */}
                   <Button
                     type="button"
                     variant="outline"
+                    disabled={registerMutation.isPending}
                     className="h-8 lg:h-10 rounded-full border-gray-200 bg-transparent hover:bg-[#4285F4]/10 text-[#4285F4]"
                   >
                     <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -233,6 +238,7 @@ const Signup = () => {
                   <Button
                     type="button"
                     variant="outline"
+                    disabled={registerMutation.isPending}
                     className="h-8 lg:h-10 rounded-full border-gray-200 hover:bg-gray-50 bg-transparent"
                   >
                     <svg className="h-6 w-6" viewBox="0 0 24 24" fill="currentColor">
@@ -240,10 +246,10 @@ const Signup = () => {
                     </svg>
                   </Button>
 
-                  {/* Facebook */}
                   <Button
                     type="button"
                     variant="outline"
+                    disabled={registerMutation.isPending}
                     className="h-8 lg:h-10 rounded-full border-gray-200 bg-transparent hover:bg-[#1877F2]/10 text-[#1877F2]"
                   >
                     <svg className="h-6 w-6" viewBox="0 0 24 24" fill="currentColor">
@@ -252,10 +258,9 @@ const Signup = () => {
                   </Button>
                 </div>
 
-                {/* Sign up link */}
                 <p className="text-center text-sm text-gray-600 pt-2">
                   Already have an account?{" "}
-                  <Link href="/login" className="font-medium text-orange-500 hover:text-orange-600">
+                  <Link href="/auth/login" className="font-medium text-orange-500 hover:text-orange-600">
                     Sign in
                   </Link>
                 </p>

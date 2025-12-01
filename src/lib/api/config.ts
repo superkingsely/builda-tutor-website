@@ -1,6 +1,11 @@
+const isDevelopment = process.env.NODE_ENV === "development";
+
 export const apiConfig = {
-  baseUrl: process.env.NEXT_PUBLIC_API_URL || "",
-  timeout: 30000,
+  // Actual API URL (used by proxy)
+  actualApiUrl: process.env.NEXT_PUBLIC_API_URL || "",
+
+  timeout: 60000,
+
   endpoints: {
     auth: {
       login: "/auth/login",

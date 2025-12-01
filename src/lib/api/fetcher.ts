@@ -1,7 +1,6 @@
 "use client";
 
 import { getCookie } from "cookies-next/client";
-import apiClient from "./axios-instance";
 
 export async function fetcher<TResponse>(
   url: string,
@@ -11,7 +10,7 @@ export async function fetcher<TResponse>(
     params?: unknown;
   }
 ): Promise<TResponse> {
-  const res = await apiClient.request<TResponse>({
+  const res = await apiCall.request<TResponse>({
     url,
     method: options?.method ?? "get",
     data: options?.body,
