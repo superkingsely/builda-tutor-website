@@ -3,6 +3,7 @@ import { useRouter } from "next/navigation";
 import { setCookie, deleteCookie } from "cookies-next";
 import { showToast } from "@/lib/showNotification";
 import { apiConfig } from "@/lib/api/config";
+import { getCookie } from "cookies-next/client";
 
 interface RegisterData {
   email: string;
@@ -15,11 +16,13 @@ interface LoginData {
   password: string;
 }
 
-interface CompleteProfileData {
+export interface CompleteProfileData {
+  phone: string;
+  username?: string;
   studentName: string;
   guardianName: string;
   guardianPhone: string;
-  age: string;
+  age?: string;
   profileImage?: string;
 }
 
@@ -151,13 +154,14 @@ export function useCompleteProfile() {
     "PUT",
     {
       onSuccess: (data) => {
-        const userData = JSON.parse(
-          (typeof window !== "undefined" &&
-            localStorage.getItem("user_data")) ||
-            "{}"
-        );
+        // Get existing user cookie
+        const userCookie = getCookie("user_data");
+        let userData = userCookie ? JSON.parse(userCookie as string) : {};
+
+        // Update the profileComplete flag
         userData.profileComplete = true;
 
+        // Save back to cookies
         setCookie("user_data", JSON.stringify(userData), {
           maxAge: 60 * 60 * 24 * 7,
           path: "/",
@@ -167,8 +171,10 @@ export function useCompleteProfile() {
           type: "success",
           message: data.message || "Profile completed successfully!",
         });
+
         router.push("/students");
       },
+
       onError: (error) => {
         showToast({
           type: "error",
@@ -180,7 +186,6 @@ export function useCompleteProfile() {
     }
   );
 }
-
 export function useForgotPassword() {
   const router = useRouter();
 

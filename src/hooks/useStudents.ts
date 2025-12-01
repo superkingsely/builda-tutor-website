@@ -3,17 +3,30 @@ import { useApiQuery, useApiPagination, useApiMutation } from "@/lib/api/hooks";
 import { queryClient } from "@/lib/api/query-client";
 import { PaginatedResponse } from "@/types/api";
 import { apiConfig, buildEndpoint } from "@/lib/api/config";
+import { getCookie } from "cookies-next/client";
+import { useMemo } from "react";
 
-interface StudentCourse {
-  id: number;
+export interface CourseItem {
+  _id: string;
+  category: string;
   title: string;
-  description: string;
-  progress: number;
-  instructor: string;
-  thumbnail: string;
-  rating?: number;
-  students?: string;
+  url: string;
+  price: number;
+  ratings: number;
+  reviewCount: number;
   status?: string;
+}
+
+export interface CourseApiResponse {
+  responseCode: string;
+  responseMsg: string;
+  responseData: {
+    categories: string[][];
+    courses: CourseItem[];
+    totalPages?: number;
+    currentPage?: number;
+    totalItems?: number;
+  };
 }
 
 interface StudentProgress {
@@ -37,24 +50,51 @@ interface Quiz {
 }
 
 // Get student courses with pagination
-export function useGetStudentCourses(page: number = 1, limit: number = 6) {
-  return useApiPagination<PaginatedResponse<StudentCourse>>(
-    ["student", "courses"],
-    apiConfig.endpoints.student.courses,
-    page,
-    limit
-  );
-}
+export function useGetCourses(page: number = 1, limit: number = 6) {
+  const token = getCookie("auth_token");
 
-// Get single course by ID
-export function useGetStudentCourseById(id: string) {
-  return useApiQuery<StudentCourse>(
-    ["student", "course", id],
-    buildEndpoint(apiConfig.endpoints.student.courseById, id),
+  const query = useApiQuery<CourseApiResponse>(
+    ["courses"],
+    apiConfig.endpoints.student.courses,
     {
-      enabled: !!id,
+      enabled: !!token, // prevents fetch before login
     }
   );
+
+  // Hybrid pagination: backend-first, fallback to frontend
+  const processed = useMemo(() => {
+    const data = query.data?.responseData;
+    if (!data) return null;
+
+    const backendPaginated =
+      data.totalPages !== undefined && data.currentPage !== undefined;
+
+    // Use backend pagination if available
+    if (backendPaginated) {
+      return {
+        categories: data.categories,
+        courses: data.courses,
+        totalPages: data.totalPages!,
+        currentPage: data.currentPage!,
+      };
+    }
+
+    // Fallback: Frontend pagination
+    const start = (page - 1) * limit;
+    const end = start + limit;
+
+    return {
+      categories: data.categories,
+      courses: data.courses.slice(start, end),
+      totalPages: Math.ceil(data.courses.length / limit),
+      currentPage: page,
+    };
+  }, [query.data, page, limit]);
+
+  return {
+    ...query,
+    data: processed, // override with hybrid pagination layer
+  };
 }
 
 // Get student progress
