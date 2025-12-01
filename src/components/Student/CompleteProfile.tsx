@@ -13,7 +13,28 @@ import { FormField } from '../Form';
 import Link from 'next/link';
 import { PhoneSchema } from '../Auth/Signup';
 import { ProfilePhotoUpload } from '../Reuseables/ProfilePhotoUpload';
-import { useCompleteProfile } from '@/hooks/useAuth';
+import { CompleteProfileData, useCompleteProfile } from '@/hooks/useAuth';
+
+
+
+function formatPhoneNumber(phone: string): string {
+  let cleaned = phone.replace(/\D/g, "");
+
+  if (cleaned.startsWith("0")) {
+    return `+234${cleaned.slice(1)}`;
+  }
+
+  if (cleaned.startsWith("234")) {
+    return `+${cleaned}`;
+  }
+
+  if (!cleaned.startsWith("+")) {
+    return `+${cleaned}`;
+  }
+
+  return cleaned;
+}
+
 
 export const NameSchema = createSchema(
   (value: string) =>
@@ -30,9 +51,12 @@ const CompleteProfile = () => {
   const completeProfileMutation = useCompleteProfile();
   const [profileImage, setProfileImage] = useState<File | null>(null);
 
-  const { value: studentName, error: studentNameError, handleChange: handleStudentNameChange } = useField("", NameSchema);
-  const { value: guardianName, error: guardianNameError, handleChange: handleGuardianNameChange } = useField("", NameSchema);
   const { value: phone, error: phoneError, handleChange: handlePhoneChange } = useField("", PhoneSchema);
+  const { value: studentName, error: studentNameError, handleChange: handleStudentNameChange } = useField("", NameSchema);
+
+  const { value: username, error: userNameError, handleChange: handleUserNameChange } = useField("", NameSchema);
+  const { value: guardianName, error: guardianNameError, handleChange: handleGuardianNameChange } = useField("", NameSchema);
+  const { value: guardianPhone, error: guardianPhoneError, handleChange: handleGuardianPhoneChange } = useField("", PhoneSchema);
   const { value: age, error: ageError, handleChange: handleAgeChange } = useField("", AgeSchema);
 
   const [isDisabled, setIsDisabled] = useState(true);
@@ -42,38 +66,46 @@ const CompleteProfile = () => {
       !studentName ||
       !guardianName ||
       !phone ||
-      !age ||
+      !username ||
+      !guardianPhone ||
+      // !age ||
+      !!userNameError ||
       !!studentNameError ||
       !!guardianNameError ||
       !!phoneError ||
-      !!ageError
+      !!guardianPhoneError
+
+      // !!ageError
     );
-  }, [studentName, guardianName, phone, age, studentNameError, guardianNameError, phoneError, ageError]);
+  }, [username, userNameError, studentName, guardianName, phone, guardianPhone, guardianPhoneError, studentNameError, guardianNameError, phoneError]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
     if (isDisabled || completeProfileMutation.isPending) return;
 
-    const profileData: any = {
+    const profileData: CompleteProfileData = {
+      phone: formatPhoneNumber(phone),
+      username,
       studentName,
       guardianName,
-      guardianPhone: phone,
-      age,
+      guardianPhone: formatPhoneNumber(guardianPhone),
     };
 
-    // If you want to upload the profile image, you would need to convert it to base64 or handle file upload
-    if (profileImage) {
-      // Convert to base64 or handle file upload here
-      const reader = new FileReader();
-      reader.onloadend = () => {
-        profileData.profileImage = reader.result as string;
-        completeProfileMutation.mutate(profileData);
-      };
-      reader.readAsDataURL(profileImage);
-    } else {
-      completeProfileMutation.mutate(profileData);
-    }
+    completeProfileMutation.mutate(profileData);
+
+    // // If you want to upload the profile image, you would need to convert it to base64 or handle file upload
+    // if (profileImage) {
+    //   // Convert to base64 or handle file upload here
+    //   const reader = new FileReader();
+    //   reader.onloadend = () => {
+    //     profileData.profileImage = reader.result as string;
+    //     completeProfileMutation.mutate(profileData);
+    //   };
+    //   reader.readAsDataURL(profileImage);
+    // } else {
+    //   completeProfileMutation.mutate(profileData);
+    // }
   };
 
   return (
@@ -162,6 +194,30 @@ const CompleteProfile = () => {
                       isInvalid={!!studentNameError}
                       errorMessage={studentNameError}
                     />
+                    <FormField
+                      label="Username"
+                      id="username"
+                      type="text"
+                      htmlFor="username"
+                      placeholder="Enter username"
+                      value={username}
+                      onChange={handleUserNameChange}
+                      isInvalid={!!userNameError}
+                      errorMessage={userNameError}
+                    />
+                    <FormField
+                      label="Student Phone Number"
+                      id="phone"
+                      type="tel"
+                      htmlFor="phone"
+                      placeholder="Enter phone number"
+                      value={phone}
+                      onChange={handlePhoneChange}
+                      isInvalid={!!phoneError}
+                      errorMessage={phoneError}
+                      reqValue="*"
+                      required
+                    />
 
                     <FormField
                       label="Guardian's Name"
@@ -181,10 +237,10 @@ const CompleteProfile = () => {
                       type="tel"
                       htmlFor="phone"
                       placeholder="Enter phone number"
-                      value={phone}
-                      onChange={handlePhoneChange}
-                      isInvalid={!!phoneError}
-                      errorMessage={phoneError}
+                      value={guardianPhone}
+                      onChange={handleGuardianPhoneChange}
+                      isInvalid={!!guardianPhoneError}
+                      errorMessage={guardianPhoneError}
                       reqValue="*"
                       required
                     />
@@ -203,16 +259,18 @@ const CompleteProfile = () => {
                       required
                     />
                   </div>
+                  <div className="text-center">
+                    <CustomButton
+                      type="submit"
+                      continueText="Complete Profile"
+                      isLoading={completeProfileMutation.isPending}
+                      isDisabled={isDisabled || completeProfileMutation.isPending}
+                    />
+                  </div>
+
                 </form>
 
-                <div className="text-center">
-                  <CustomButton
-                    type="submit"
-                    continueText="Complete Profile"
-                    isLoading={completeProfileMutation.isPending}
-                    isDisabled={isDisabled || completeProfileMutation.isPending}
-                  />
-                </div>
+
               </div>
             </div>
           </div>
