@@ -17,6 +17,7 @@ export interface ApiError {
   code?: string;
   status?: number;
   responseMsg?: string;
+  responseData?: string;
 }
 
 export interface ApiResponse<T> {

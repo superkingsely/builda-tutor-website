@@ -134,14 +134,14 @@ const Signup = () => {
               </div>
 
               <div className="pb-4 max-w-md mx-auto">
-                {/* Show loading message when request is pending */}
-                {registerMutation.isPending && (
+
+                {/* {registerMutation.isPending && (
                   <div className="mb-4 p-3 bg-blue-50 border border-blue-200 rounded-lg">
                     <p className="text-sm text-blue-800 text-center">
                       Creating your account... This may take a moment.
                     </p>
                   </div>
-                )}
+                )} */}
 
                 <form onSubmit={handleSignup} className="w-full">
                   <div className="grid w-full items-start gap-4 py-4">

@@ -31,8 +31,6 @@ export const PasswordSchema = createSchema(
 const Login = () => {
   const loginMutation = useLogin();
 
-  const router = useRouter();
-
   const { value: email, error: emailError, handleChange: handleEmailChange } = useField("", EmailSchema);
   const {
     value: password,
