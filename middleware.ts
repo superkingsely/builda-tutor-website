@@ -12,22 +12,25 @@ export function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
   const authToken = request.cookies.get("auth_token")?.value;
-  console.log("auth otken", authToken);
+  console.log("auth token", authToken);
+
   // Allow public routes
   if (publicRoutes.some((route) => pathname.startsWith(route))) {
+    // If user has token and tries to access auth pages, redirect to home
     if (authToken) {
       return NextResponse.redirect(new URL("/", request.url));
     }
     return NextResponse.next();
   }
 
+  // Protected routes - require authentication
   if (!authToken) {
-    const loginUrl = new URL("/auth/login", request.url);
+    const loginUrl = new URL("/", request.url);
     loginUrl.searchParams.set("redirect", pathname);
     return NextResponse.redirect(loginUrl);
   }
 
-  // Otherwise, allow access
+  // User is authenticated, allow access
   return NextResponse.next();
 }
 

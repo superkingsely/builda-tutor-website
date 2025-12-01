@@ -130,8 +130,11 @@ export function useLogin() {
           type: "success",
           message: data.responseMsg || "Login successful!",
         });
-
-        router.push("/auth/complete-profile");
+        if (userDetails?.isProfileActive === true) {
+          router.push("/students");
+        } else {
+          router.push("/auth/complete-profile");
+        }
       },
 
       onError: (error) => {
@@ -144,6 +147,27 @@ export function useLogin() {
       },
     }
   );
+}
+
+export function useLogout() {
+  const router = useRouter();
+
+  const logout = () => {
+    // Clear all auth-related cookies
+    deleteCookie("auth_token");
+    deleteCookie("refresh_token");
+    deleteCookie("user_data");
+
+    // showToast({
+    //   type: "success",
+    //   message: "Logged out successfully!",
+    // });
+
+    // Redirect to login
+    router.push("/auth/login");
+  };
+
+  return { logout };
 }
 
 export function useCompleteProfile() {
@@ -233,37 +257,6 @@ export function useResetPassword() {
           message:
             error.response?.data?.responseMsg || "Failed to reset password.",
         });
-      },
-    }
-  );
-}
-
-export function useLogout() {
-  const router = useRouter();
-
-  return useApiMutation<AuthResponse, void>(
-    apiConfig.endpoints.auth.logout,
-    "POST",
-    {
-      onSuccess: () => {
-        deleteCookie("auth_token");
-        deleteCookie("refresh_token");
-        deleteCookie("user_role");
-        deleteCookie("user_data");
-
-        showToast({
-          type: "success",
-          message: "Logged out successfully!",
-        });
-
-        router.push("/auth/login");
-      },
-      onError: () => {
-        deleteCookie("auth_token");
-        deleteCookie("refresh_token");
-        deleteCookie("user_role");
-        deleteCookie("user_data");
-        router.push("/auth/login");
       },
     }
   );

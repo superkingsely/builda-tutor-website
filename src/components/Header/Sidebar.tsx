@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
+import { useLogout } from "@/hooks"
 
 interface SidebarProps {
   isOpen: boolean
@@ -15,14 +16,16 @@ interface SidebarProps {
 }
 
 const menuItems = [
-  { icon: LayoutDashboard, label: "Overview", href: "/" },
+  { icon: LayoutDashboard, label: "Overview", href: "/students" },
   { icon: BookOpen, label: "Courses", href: "/students/courses" },
   { icon: BarChart3, label: "Progress Report", href: "/students/progress-report" },
-  { icon: LogOut, label: "Logout", href: "/logout" },
+  //{ icon: LogOut, label: "Logout", href: "/logout" },
 ]
 
 export function Sidebar({ isOpen, onClose }: SidebarProps) {
   const pathname = usePathname()
+  const { logout } = useLogout();
+
 
   return (
     <>
@@ -85,6 +88,12 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
               </Link>
             )
           })}
+          <Button variant="ghost" onClick={logout}>
+            <div className="flex items-center gap-3 w-full">
+              <LogOut className="h-5 w-5" />
+              <span>Logout</span>
+            </div>
+          </Button>
         </nav>
 
         {/* Contact Support */}
