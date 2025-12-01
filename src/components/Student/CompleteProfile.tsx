@@ -53,7 +53,7 @@ const CompleteProfile = () => {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
-    if (isDisabled) return;
+    if (isDisabled || completeProfileMutation.isPending) return;
 
     const profileData: any = {
       studentName,
@@ -207,7 +207,8 @@ const CompleteProfile = () => {
 
                 <div className="text-center">
                   <CustomButton
-                    continueText="Proceed"
+                    type="submit"
+                    continueText="Complete Profile"
                     isLoading={completeProfileMutation.isPending}
                     isDisabled={isDisabled || completeProfileMutation.isPending}
                   />

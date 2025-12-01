@@ -5,17 +5,18 @@ import {
   UseMutationOptions,
   QueryKey,
 } from "@tanstack/react-query";
-import { fetcher } from "./fetcher";
+import { apiCall } from "./apiCall";
 import { AxiosError } from "axios";
 
 export interface ApiError {
-  //message: string;
   responseCode: number;
   errors?: Record<string, string[]>;
   responseMsg?: string;
+  message?: string;
+  responseData?: string;
 }
 
-// Generic Query Hook
+// Generic Query Hook using apiCall
 export function useApiQuery<TResponse>(
   key: QueryKey,
   url: string,
@@ -26,35 +27,30 @@ export function useApiQuery<TResponse>(
 ) {
   return useQuery<TResponse, AxiosError<ApiError>>({
     queryKey: key,
-    queryFn: () => fetcher<TResponse>(url),
+    queryFn: () => apiCall<TResponse>(url, "GET"),
     ...options,
   });
 }
 
-// Generic Mutation Hook
+// Generic Mutation Hook using apiCall
 export function useApiMutation<TResponse, TVariables = unknown>(
   url: string | ((variables: TVariables) => string),
-  method: "post" | "put" | "patch" | "delete" = "post",
+  method: "POST" | "PUT" | "PATCH" | "DELETE" = "POST",
   options?: Omit<
     UseMutationOptions<TResponse, AxiosError<ApiError>, TVariables>,
     "mutationFn"
   >
 ) {
   return useMutation<TResponse, AxiosError<ApiError>, TVariables>({
-    mutationFn: (variables, _context) => {
-      // <--- add _context
+    mutationFn: (variables) => {
       const endpoint = typeof url === "function" ? url(variables) : url;
-
-      return fetcher<TResponse>(endpoint, {
-        method,
-        body: variables,
-      });
+      return apiCall<TResponse>(endpoint, method, variables);
     },
     ...options,
   });
 }
 
-// Search Hook with Debouncing
+// Search Hook with Debouncing using apiCall
 export function useApiSearch<TResponse>(
   key: QueryKey,
   url: string,
@@ -68,8 +64,8 @@ export function useApiSearch<TResponse>(
   return useQuery<TResponse, AxiosError<ApiError>>({
     queryKey: [...key, searchTerm],
     queryFn: () =>
-      fetcher<TResponse>(url, {
-        params: { search: searchTerm },
+      apiCall<TResponse>(url, "GET", {
+        search: searchTerm,
       }),
     enabled: searchTerm.length >= 2,
     staleTime: debounceMs,
@@ -77,7 +73,7 @@ export function useApiSearch<TResponse>(
   });
 }
 
-// Paginated Query Hook
+// Paginated Query Hook using apiCall
 export function useApiPagination<TResponse>(
   key: QueryKey,
   url: string,
@@ -91,8 +87,9 @@ export function useApiPagination<TResponse>(
   return useQuery<TResponse, AxiosError<ApiError>>({
     queryKey: [...key, page, limit],
     queryFn: () =>
-      fetcher<TResponse>(url, {
-        params: { page, limit },
+      apiCall<TResponse>(url, "GET", {
+        page,
+        limit,
       }),
     ...options,
   });
