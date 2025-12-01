@@ -31,8 +31,6 @@ export const PasswordSchema = createSchema(
 const Login = () => {
   const loginMutation = useLogin();
 
-  const router = useRouter();
-
   const { value: email, error: emailError, handleChange: handleEmailChange } = useField("", EmailSchema);
   const {
     value: password,
@@ -45,6 +43,7 @@ const Login = () => {
   useEffect(() => {
     setIsDisabled(!email || !password || !!passwordError || !!emailError);
   }, [email, emailError, password, passwordError]);
+
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
