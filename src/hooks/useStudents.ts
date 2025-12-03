@@ -31,14 +31,22 @@ export interface CourseApiResponseData {
   totalItems?: number;
 }
 
-interface Quiz {
-  id: number;
-  title: string;
-  courseId: number;
-  questions: number;
-  duration: number;
-  status: "Completed" | "Pending" | "In Progress";
-  score?: number;
+export interface QuizOption {
+  text: string;
+  isCorrect: boolean;
+}
+
+export interface QuizQuestion {
+  question: string;
+  options: QuizOption[];
+  type: "single" | "multiple" | string; // extendable
+}
+
+export interface LessonQuiz {
+  _id: string;
+  lessonId: string;
+  passMark: number;
+  questions: QuizQuestion[];
 }
 
 export interface Lesson {
@@ -96,6 +104,7 @@ export interface StudentProgress {
 export type CourseApiResponse = BaseApiResponse<CourseApiResponseData>;
 export type CourseProgressResponse = BaseApiResponse<StudentProgress[]>;
 export type CourseDetailResponse = BaseApiResponse<CourseDetailItem>;
+export type QuizApiResponse = BaseApiResponse<LessonQuiz[]>;
 
 export function useGetCourses() {
   const token = getCookie("auth_token");
@@ -115,6 +124,18 @@ export function useGetCourseById(courseId: string) {
     buildEndpoint(apiConfig.endpoints.student.courseById, courseId),
     {
       enabled: !!courseId,
+    }
+  );
+}
+
+export function useGetCoursesProgress() {
+  const token = getCookie("auth_token");
+
+  return useApiQuery<CourseProgressResponse>(
+    ["courses-progress"],
+    apiConfig.endpoints.student.courseProgress,
+    {
+      enabled: !!token,
     }
   );
 }
@@ -157,18 +178,6 @@ export function useRegisterCourse(courseId: string) {
   return { ...query, register };
 }
 
-export function useGetCoursesProgress() {
-  const token = getCookie("auth_token");
-
-  return useApiQuery<CourseProgressResponse>(
-    ["courses-progress"],
-    apiConfig.endpoints.student.courseProgress,
-    {
-      enabled: !!token,
-    }
-  );
-}
-
 export function useGetStudentProgressById(id: string) {
   return useApiQuery<StudentProgress>(
     ["student", "progress", id],
@@ -180,18 +189,23 @@ export function useGetStudentProgressById(id: string) {
 }
 
 // Get student quizzes
-export function useGetStudentQuiz(page: number = 1, limit: number = 6) {
-  return useApiPagination<PaginatedResponse<Quiz>>(
-    ["student", "quiz"],
+export function useGetStudentQuiz() {
+  const token = getCookie("auth_token");
+
+  return useApiQuery<QuizApiResponse>(
+    ["quiz"],
     apiConfig.endpoints.student.quiz,
-    page,
-    limit
+    {
+      enabled: !!token,
+    }
   );
 }
 
 // Get single quiz by ID
 export function useGetStudentQuizById(id: string) {
-  return useApiQuery<Quiz>(
+  const token = getCookie("auth_token");
+
+  return useApiQuery<QuizApiResponse>(
     ["student", "quiz", id],
     buildEndpoint(apiConfig.endpoints.student.quizById, id),
     {
