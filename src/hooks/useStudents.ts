@@ -49,6 +49,8 @@ export interface Lesson {
   moduleId: string;
   duration?: string; // optional if your API adds it later
   order?: number; // optional, for UI numbering
+  completed?: boolean; // Add this if not present
+  isQuiz?: boolean;
 }
 
 export interface Module {
