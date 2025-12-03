@@ -1,9 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { Button } from "@/components/ui/button";
 import { CourseGrid } from "../Student/CoursesGrid";
-import { Pagination } from "../Reuseables/Pagination";
 import { Filters } from "../Reuseables/Filter";
 import { Plus } from "lucide-react";
 import { CreateCourse } from "./CreateCourse";
@@ -26,8 +24,7 @@ const AllCoursesAdmin = () => {
 
   const courses: CourseItem[] = data?.responseData?.courses || [];
 
-  console.log("Al courses", courses);
-  // Loading state - ONLY show skeletons, no pagination
+
   if (isLoading) {
     return (
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-10 pt-6">
@@ -38,7 +35,7 @@ const AllCoursesAdmin = () => {
     );
   }
 
-  // Error state - no pagination
+
   if (isError) {
     return (
       <div className="text-center py-10">
@@ -48,7 +45,7 @@ const AllCoursesAdmin = () => {
     );
   }
 
-  // No courses found - no pagination
+
   if (!courses || courses.length === 0) {
     return (
       <div className="text-center py-10">
