@@ -49,6 +49,8 @@ export interface Lesson {
   moduleId: string;
   duration?: string; // optional if your API adds it later
   order?: number; // optional, for UI numbering
+  completed?: boolean; // Add this if not present
+  isQuiz?: boolean;
 }
 
 export interface Module {
@@ -95,47 +97,16 @@ export type CourseApiResponse = BaseApiResponse<CourseApiResponseData>;
 export type CourseProgressResponse = BaseApiResponse<StudentProgress[]>;
 export type CourseDetailResponse = BaseApiResponse<CourseDetailItem>;
 
-export function useGetCourses(page: number = 1, limit: number = 6) {
+export function useGetCourses() {
   const token = getCookie("auth_token");
 
-  const query = useApiQuery<CourseApiResponse>(
+  return useApiQuery<CourseApiResponse>(
     ["courses"],
     apiConfig.endpoints.student.courses,
-    { enabled: !!token }
-  );
-
-  const processed = useMemo(() => {
-    const data = query.data?.responseData;
-    if (!data) return null;
-
-    const backendPaginated =
-      data.totalPages !== undefined && data.currentPage !== undefined;
-
-    if (backendPaginated) {
-      return {
-        categories: data.categories,
-        courses: data.courses,
-        totalPages: data.totalPages!,
-        currentPage: data.currentPage!,
-      };
+    {
+      enabled: !!token,
     }
-
-    // Frontend fallback pagination
-    const start = (page - 1) * limit;
-    const end = start + limit;
-
-    return {
-      categories: data.categories,
-      courses: data.courses.slice(start, end),
-      totalPages: Math.ceil(data.courses.length / limit),
-      currentPage: page,
-    };
-  }, [query.data, page, limit]);
-
-  return {
-    ...query,
-    data: processed,
-  };
+  );
 }
 
 export function useGetCourseById(courseId: string) {

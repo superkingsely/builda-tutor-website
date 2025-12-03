@@ -1,21 +1,37 @@
-// utils/youtube.ts
+export function isYouTubeUrl(url: string): boolean {
+  if (!url) return false;
+  return /(?:youtube\.com\/(?:[^\/]+\/.+\/|(?:v|e(?:mbed)?)\/|.*[?&]v=)|youtu\.be\/)([^"&?\/\s]{11})/i.test(
+    url
+  );
+}
+
+export function getYouTubeVideoId(url: string): string | null {
+  if (!url) return null;
+  const match = url.match(
+    /(?:youtube\.com\/(?:[^\/]+\/.+\/|(?:v|e(?:mbed)?)\/|.*[?&]v=)|youtu\.be\/)([^"&?\/\s]{11})/i
+  );
+  return match ? match[1] : null;
+}
+
 export function getYouTubeThumbnail(
   url: string,
-  quality: "default" | "mq" | "hq" | "sd" | "maxres" = "hq"
-) {
-  const idRegex =
-    /(?:youtube(?:-nocookie)?\.com\/(?:[^\/\n\s]+\/\S+\/|(?:v|e(?:mbed)?)\/|\S*?[?&]v=)|youtu\.be\/)([a-zA-Z0-9_-]{11})/;
-  const match = url.match(idRegex);
-  if (!match) return null;
+  quality: "maxres" | "hq" | "sd" | "default" = "hq"
+): string | null {
+  const videoId = getYouTubeVideoId(url);
+  if (!videoId) return null;
 
-  const videoId = match[1];
-  const qualityMap: Record<string, string> = {
-    default: "default.jpg",
-    mq: "mqdefault.jpg",
-    hq: "hqdefault.jpg",
-    sd: "sddefault.jpg",
-    maxres: "maxresdefault.jpg",
+  const qualityMap = {
+    maxres: "maxresdefault",
+    hq: "hqdefault",
+    sd: "sddefault",
+    default: "default",
   };
 
-  return `https://img.youtube.com/vi/${videoId}/${qualityMap[quality]}`;
+  return `https://img.youtube.com/vi/${videoId}/${qualityMap[quality]}.jpg`;
+}
+
+export function getYouTubeEmbedUrl(url: string): string | null {
+  const videoId = getYouTubeVideoId(url);
+  if (!videoId) return null;
+  return `https://www.youtube.com/embed/${videoId}`;
 }

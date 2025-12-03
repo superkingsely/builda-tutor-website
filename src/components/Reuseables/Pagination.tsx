@@ -7,15 +7,15 @@ interface CoursesPaginationProps {
   currentPage: number
   onPageChange: (page: number) => void
   color?: string
-  totalPages?: number
+  totalPages: number
 }
 
 export function Pagination({
   currentPage,
   onPageChange,
   color = "primary",
+  totalPages,
 }: CoursesPaginationProps) {
-  const totalPages = 26
   const visiblePages = 5
 
   const getPageNumbers = () => {
