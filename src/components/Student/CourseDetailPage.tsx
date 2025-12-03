@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button';
 import { CourseDetailItem } from '@/hooks';
 import { getYouTubeThumbnail, isYouTubeUrl } from '@/lib/youtube';
 import { useRouter } from 'next/navigation';
+import { Checkbox } from '@heroui/react';
 
 interface CourseDetailProps {
   courseDetail: CourseDetailItem;
@@ -19,6 +20,7 @@ export default function CourseDetailPage({ courseDetail }: CourseDetailProps) {
   const firstModuleId = courseDetail.modules[0]?._id || "";
   const firstLessonId = courseDetail.modules[0]?.lessons[0]?._id || "";
 
+  const [completedModules, setCompletedModules] = useState<string[]>([]);
   const [expandedModules, setExpandedModules] = useState<string[]>([firstModuleId]);
   const [currentLesson, setCurrentLesson] = useState<string>(firstLessonId);
   const [isPlaying, setIsPlaying] = useState(false);
@@ -42,11 +44,13 @@ export default function CourseDetailPage({ courseDetail }: CourseDetailProps) {
     if (!currentLessonData?.videoUrl) return null;
 
     if (isYouTubeUrl(currentLessonData.videoUrl)) {
-      return getYouTubeThumbnail(currentLessonData.videoUrl);
+      const videoId = currentLessonData.videoUrl.split("youtu.be/")[1].split("?")[0];
+      return `https://www.youtube.com/embed/${videoId}`;
     }
 
     return currentLessonData.videoUrl;
   }, [currentLessonData]);
+
 
   const toggleModule = (moduleId: string) => {
     setExpandedModules(prev =>
@@ -66,13 +70,35 @@ export default function CourseDetailPage({ courseDetail }: CourseDetailProps) {
     setCurrentLesson(lessonId);
   };
 
+  const sortedModules = useMemo(
+    () => [...courseDetail.modules].sort((a, b) => a.sequenceNum - b.sequenceNum),
+    [courseDetail.modules]
+  );
+
   const handleBack = () => {
     router.back();
   };
 
+  const toggleModuleView = (moduleId: string) => {
+    setExpandedModules((prev) =>
+      prev.includes(moduleId)
+        ? prev.filter((id) => id !== moduleId)
+        : [...prev, moduleId]
+    );
+  };
+
+
+  const toggleComplete = (moduleId: string) => {
+    setCompletedModules((prev) =>
+      prev.includes(moduleId)
+        ? prev.filter((id) => id !== moduleId)
+        : [...prev, moduleId]
+    );
+  };
+
   return (
     <div className="flex h-screen bg-gray-50">
-      {/* Main Content Area */}
+      {/* video right side */}
       <div className="flex-1 flex flex-col overflow-hidden">
         {/* Header */}
         <header className="bg-white border-b px-6 py-4 flex items-center justify-between">
@@ -124,6 +150,7 @@ export default function CourseDetailPage({ courseDetail }: CourseDetailProps) {
                   allowFullScreen
                   title={currentLessonData?.title || "Course video"}
                 />
+
               ) : (
                 <>
                   {/* Decorative Background Elements */}
@@ -283,9 +310,11 @@ export default function CourseDetailPage({ courseDetail }: CourseDetailProps) {
       {/* Course Contents Sidebar */}
       <aside className="w-96 bg-white border-l overflow-auto">
         <div className="p-6">
-          <h2 className="text-xl font-bold text-gray-900 mb-6">Course Contents</h2>
+          <h1 className="text-lg md:text-xl font-bold text-foreground hidden sm:block mb-2">
+            Course Contents
+          </h1>
 
-          {courseDetail.modules.map((module, moduleIndex) => {
+          {sortedModules.map((module) => {
             // Calculate completed lessons count
             const completedCount = module.lessons.filter(l => l.completed).length;
             const totalCount = module.lessons.length;
@@ -294,17 +323,16 @@ export default function CourseDetailPage({ courseDetail }: CourseDetailProps) {
               <div key={module._id} className="mb-4">
                 <button
                   onClick={() => toggleModule(module._id)}
-                  className={`w-full flex items-center justify-between p-4 rounded-xl transition-colors ${expandedModules.includes(module._id)
+                  className={`w-full flex items-center justify-between p-3 rounded-xl transition-colors ${expandedModules.includes(module._id)
                     ? 'bg-orange-500 text-white'
                     : 'bg-gray-100 text-gray-900 hover:bg-gray-200'
                     }`}
                 >
-                  <div className="flex items-center gap-3">
-                    <span className="font-medium">Module {moduleIndex + 1}:</span>
-                    <span className="font-medium">{module.title}</span>
+                  <div className="flex items-start text-start">
+                    <span className="font-medium text-xs">{module.title}</span>
                   </div>
                   <div className="flex items-center gap-2">
-                    <span className="text-sm">{completedCount}/{totalCount}</span>
+                    <span className="text-xs">{completedCount}/{totalCount}</span>
                     {expandedModules.includes(module._id) ? (
                       <ChevronUp size={20} />
                     ) : (
@@ -318,19 +346,26 @@ export default function CourseDetailPage({ courseDetail }: CourseDetailProps) {
                     {module.lessons.map((lesson, lessonIndex) => (
                       <button
                         key={lesson._id}
-                        onClick={() => handleLessonClick(lesson._id)}
+                        onClick={() => toggleModuleView(module._id)}
                         className={`w-full flex items-center justify-between p-3 rounded-lg transition-colors ${currentLesson === lesson._id
                           ? 'bg-orange-50 border border-orange-200'
                           : 'hover:bg-gray-50'
                           }`}
                       >
+
                         <div className="flex items-center gap-3">
-                          <div className={`w-6 h-6 rounded-full flex items-center justify-center ${lesson.completed ? 'bg-orange-500' : 'bg-gray-200'
+                          <div className={`w-6 h-6  flex items-center justify-center 
+                          ${lesson.completed ? 'bg-orange-500' : 'bg-gray-200'
                             }`}>
                             {lesson.completed && (
-                              <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
-                                <path d="M2 7L5.5 10.5L12 4" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-                              </svg>
+                              <Checkbox
+                                isSelected={completedModules.includes(module._id)}
+                                onChange={(e) => {
+                                  e.stopPropagation();
+                                  toggleComplete(module._id);
+                                }}
+                                className="border"
+                              />
                             )}
                           </div>
                           {lesson.isQuiz ? (
@@ -339,9 +374,11 @@ export default function CourseDetailPage({ courseDetail }: CourseDetailProps) {
                               <path d="M7 7H13M7 10H13M7 13H10" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
                             </svg>
                           ) : (
-                            <Play size={16} className="text-orange-500" />
+                            <div className="flex items-center justify-center w-4 h-4 bg-primary rounded-full">
+                              <Play size={10} className="text-white" />
+                            </div>
                           )}
-                          <span className="text-sm font-medium text-gray-900">
+                          <span className="text-xs text-start font-medium text-gray-900">
                             {lesson.title || `Lesson ${lessonIndex + 1}`}
                           </span>
                         </div>

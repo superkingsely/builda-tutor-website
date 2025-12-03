@@ -26,7 +26,7 @@ export function CourseGrid({
   paginationColor = "black",
   showPagination = true,
 }: CourseGridProps) {
-  // Loading state - ONLY show skeletons, no pagination
+  // Loading state
   if (isLoading) {
     return (
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-10 pt-6">
@@ -39,15 +39,24 @@ export function CourseGrid({
 
   // Error state
   if (isError) {
-    return <p className="text-center py-10">Failed to load courses.</p>;
+    return (
+      <div className="text-center py-10">
+        <p className="text-red-500 font-medium">Failed to load courses.</p>
+        <p className="text-sm text-gray-500 mt-2">Please try again later.</p>
+      </div>
+    );
   }
 
   // No courses found
   if (!courses || courses.length === 0) {
-    return <p className="text-center py-10">No courses available.</p>;
+    return (
+      <div className="text-center py-10">
+        <p className="text-gray-600 font-medium">No courses available in this category</p>
+      </div>
+    );
   }
 
-  // Success state - show courses and pagination
+  // Success state
   return (
     <>
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-10 pt-6">
@@ -56,7 +65,6 @@ export function CourseGrid({
         ))}
       </div>
 
-      {/* Only show pagination when there are multiple pages */}
       {showPagination && totalPages > 1 && onPageChange && (
         <div className="flex justify-center mt-8">
           <Pagination
