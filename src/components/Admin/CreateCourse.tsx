@@ -27,7 +27,7 @@ export function CreateCourse({ isOpen, onClose, onOpenChange }: CreateMentorProp
         base: "max-w-lg mx-auto rounded-2xl shadow-2xl",
         wrapper: "z-[1000]",
         closeButton:
-          "order-first ml-2 bg-black text-white hover:bg-gray-800 rounded-md cursor-pointer",
+          "!right-4 !left-auto bg-black text-white hover:bg-gray-800 rounded-md cursor-pointer",
         header: "flex items-center justify-start gap-3 px-4 py-3",
       }}
     >

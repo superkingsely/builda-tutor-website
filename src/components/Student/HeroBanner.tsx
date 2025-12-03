@@ -3,8 +3,15 @@
 import { Button } from "@/components/ui/button"
 import twoFriendImg from "@/assets/images/children-discussion.png"
 import rectanglePattern from "@/assets/images/rectangle.png"
+import { useRouter } from "next/navigation"
 
 export function HeroBanner({ className = "" }: { className?: string }) {
+  const router = useRouter();
+
+  const handleQuizClick = () => {
+    router.push("/students/quiz");
+  }
+
   return (
     <div className={`relative overflow-hidden rounded-2xl p-8 md:p-12 min-h-[300px] md:min-h-[350px] flex flex-col justify-between ${className}`}>
       {/* Background Pattern */}
@@ -25,7 +32,9 @@ export function HeroBanner({ className = "" }: { className?: string }) {
           Discover Your <br /> Child's Hidden  <br />Talents
         </h2>
 
-        <Button size="lg" className="bg-white text-foreground hover:bg-white/90 shadow-lg">
+        <Button
+          onClick={handleQuizClick}
+          size="lg" className="bg-white text-foreground hover:bg-white/90 shadow-lg">
           Take Survey
         </Button>
       </div>

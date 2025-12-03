@@ -1,10 +1,8 @@
 import { showToast } from "@/lib";
-import { useApiQuery, useApiPagination, useApiMutation } from "@/lib/api/hooks";
+import { useApiQuery, useApiMutation } from "@/lib/api/hooks";
 import { queryClient } from "@/lib/api/query-client";
-import { PaginatedResponse } from "@/types/api";
 import { apiConfig, buildEndpoint } from "@/lib/api/config";
 import { getCookie } from "cookies-next/client";
-import { useMemo } from "react";
 
 export interface BaseApiResponse<T = any> {
   responseCode: string;
@@ -39,7 +37,7 @@ export interface QuizOption {
 export interface QuizQuestion {
   question: string;
   options: QuizOption[];
-  type: "single" | "multiple" | string; // extendable
+  type: "single" | "multiple" | string;
 }
 
 export interface LessonQuiz {
@@ -55,9 +53,9 @@ export interface Lesson {
   videoUrl?: string;
   serialNum: number;
   moduleId: string;
-  duration?: string; // optional if your API adds it later
-  order?: number; // optional, for UI numbering
-  completed?: boolean; // Add this if not present
+  duration?: string;
+  order?: number;
+  completed?: boolean;
   isQuiz?: boolean;
 }
 

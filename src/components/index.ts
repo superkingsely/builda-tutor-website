@@ -19,6 +19,7 @@ import { ChatMessages } from "./Student/ChatMessages";
 import { DeleteAccountContent } from "./Student/DeleteAccount";
 import CourseDetailPage from "./Student/CourseDetailPage";
 import CourseDetailSkeleton from "./Reuseables/CourseDetailSkeleton";
+import QuizPage from "./Student/QuizPage";
 
 // Admin
 import AdminHome from "./Admin/AdminHome";
@@ -54,4 +55,5 @@ export {
   AllBlogs,
   CourseDetailPage,
   CourseDetailSkeleton,
+  QuizPage,
 };
