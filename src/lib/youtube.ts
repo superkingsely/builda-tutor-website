@@ -19,3 +19,7 @@ export function getYouTubeThumbnail(
 
   return `https://img.youtube.com/vi/${videoId}/${qualityMap[quality]}`;
 }
+export function isYouTubeUrl(url: string): boolean {
+  if (!url) return false;
+  return /(?:youtube\.com|youtu\.be)/.test(url);
+}

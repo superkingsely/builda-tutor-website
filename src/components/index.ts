@@ -17,6 +17,8 @@ import { ProgressReportLayout } from "./Student/ProgressReport";
 import { StudentProfile } from "./Student/StudentProfile";
 import { ChatMessages } from "./Student/ChatMessages";
 import { DeleteAccountContent } from "./Student/DeleteAccount";
+import CourseDetailPage from "./Student/CourseDetailPage";
+import CourseDetailSkeleton from "./Reuseables/CourseDetailSkeleton";
 
 // Admin
 import AdminHome from "./Admin/AdminHome";
@@ -50,4 +52,6 @@ export {
   StudentDetailPage,
   TransactionsPage,
   AllBlogs,
+  CourseDetailPage,
+  CourseDetailSkeleton,
 };
