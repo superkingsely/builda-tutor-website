@@ -42,7 +42,7 @@ export function Filters({
                   color: "inherit",
                 }
             }
-            className="hover:opacity-90 transition-all flex items-center"
+            className="hover:opacity-90 transition-all flex items-center cursor-pointer"
           >
             {showIcons && icon?.src && (
               <img
