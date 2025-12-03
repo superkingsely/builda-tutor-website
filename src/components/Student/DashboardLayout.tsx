@@ -4,19 +4,18 @@ import { HeroBanner } from "../Student/HeroBanner"
 import { OngoingCourses } from "../Student/OngoingCourses"
 import { UpcomingSessions } from "../Student/UpcomingSession"
 import { RecommendedCourses } from "../Student/RecommendedCourses"
-import { useState } from "react"
-import { useGetCourses, useGetCoursesProgress } from "@/hooks"
+import { CourseItem, useGetCourses, useGetCoursesProgress } from "@/hooks"
 
 export function StudDashboardLayout() {
 
-  const [currentPage, setCurrentPage] = useState(1)
-  const limit = 6
+  const { data, isLoading, isError } = useGetCourses();
 
-  const { data, isLoading, isError } = useGetCourses(currentPage, limit)
 
-  const courses = data?.courses || []
+  const courses: CourseItem[] = data?.responseData?.courses || [];
+
 
   const { data: coursesProgressData, isLoading: isCoursesProgressLoading, isError: isCoursesProgressError } = useGetCoursesProgress();
+
 
   return (
 
