@@ -6,17 +6,25 @@ import {
   ModalHeader,
   ModalBody,
   ModalFooter,
-  Button,
 } from "@heroui/react";
 
 interface CongratModalProps {
   isOpen: boolean;
   onClose: () => void;
   onOpenChange: () => void;
+  score: number;
+  passMark: number;
+  onRetake: () => void;
   onViewResult: () => void;
 }
 
-export function CongratModal({ isOpen, onClose, onOpenChange, onViewResult }: CongratModalProps) {
+export function CongratModal({ isOpen, onClose, onOpenChange, score, passMark, onRetake, onViewResult }: CongratModalProps) {
+
+  if (!isOpen) return null;
+
+  const passed = score >= passMark;
+
+
   return (
     <Modal
       isOpen={isOpen}
@@ -36,21 +44,52 @@ export function CongratModal({ isOpen, onClose, onOpenChange, onViewResult }: Co
         {(onClose) => (
           <>
             <ModalHeader className="flex flex-col gap-1 text-center">
-              Congratulations
+              <h2 className="text-2xl font-bold text-gray-900 mb-2">
+                {passed ? "Congratulations! 🎉" : "Keep Trying!"}
+              </h2>
             </ModalHeader>
             <ModalBody className="text-center">
-              <div className="text-4xl mb-4">🎉</div>
-              <p className="text-gray-700">
-                Congratulations! You have successfully completed the quiz for this module.
+              <p className="text-gray-600 mb-4">
+                {passed
+                  ? "Congratulations! You have successfully completed the quiz for this lesson."
+                  : `You need ${passMark}% to pass. Don't give up!`}
               </p>
+
+              <div className="bg-gray-50 rounded-lg p-4 mb-6">
+                <p className="text-sm text-gray-600 mb-1">Your Score</p>
+                <p className={`text-4xl font-bold ${passed ? "text-green-600" : "text-red-600"}`}>
+                  {score}%
+                </p>
+                <p className="text-sm text-gray-500 mt-1">Pass Mark: {passMark}%</p>
+
+              </div>
             </ModalBody>
             <ModalFooter className="justify-center">
-              <Button
-                className="bg-orange-500 text-white px-8 py-2 rounded-md font-semibold hover:bg-orange-600"
-                onPress={onViewResult}
-              >
-                View Result
-              </Button>
+              <div className="space-y-3">
+                {passed ? (
+                  <button
+                    onClick={onViewResult}
+                    className="w-full bg-orange-500 text-white py-3 rounded-lg font-semibold hover:bg-orange-600"
+                  >
+                    View Result
+                  </button>
+                ) : (
+                  <>
+                    <button
+                      onClick={onRetake}
+                      className="w-full bg-orange-500 text-white py-3 rounded-lg font-semibold hover:bg-orange-600"
+                    >
+                      Retake Quiz
+                    </button>
+                    <button
+                      onClick={onClose}
+                      className="w-full bg-gray-200 text-gray-700 py-3 rounded-lg font-semibold hover:bg-gray-300"
+                    >
+                      Review Lesson
+                    </button>
+                  </>
+                )}
+              </div>
             </ModalFooter>
           </>
         )}

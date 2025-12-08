@@ -3,6 +3,7 @@ import { useApiQuery, useApiMutation } from "@/lib/api/hooks";
 import { queryClient } from "@/lib/api/query-client";
 import { apiConfig, buildEndpoint } from "@/lib/api/config";
 import { getCookie } from "cookies-next/client";
+import { useRouter } from "next/navigation";
 
 export interface BaseApiResponse<T = any> {
   responseCode: string;
@@ -56,7 +57,6 @@ export interface Lesson {
   duration?: string;
   order?: number;
   completed?: boolean;
-  isQuiz?: boolean;
 }
 
 export interface Module {
@@ -97,6 +97,13 @@ export interface StudentProgress {
   examRequired: boolean;
   examPassed: boolean;
   isCourseCompleted: boolean;
+}
+
+export interface SubmitQuizPayload {
+  courseId: string;
+  moduleId: string;
+  lessonId: string;
+  quizScore: number;
 }
 
 export type CourseApiResponse = BaseApiResponse<CourseApiResponseData>;
@@ -182,6 +189,47 @@ export function useGetStudentProgressById(id: string) {
     buildEndpoint(apiConfig.endpoints.student.progressById, id),
     {
       enabled: !!id,
+    }
+  );
+}
+
+export function useFetchQuizLessonById(
+  lessonId: string,
+  options?: { enabled?: boolean }
+) {
+  const token = getCookie("auth_token");
+
+  return useApiQuery<QuizApiResponse>(
+    ["quiz-by-lesson-id", lessonId],
+    buildEndpoint(apiConfig.endpoints.student.quizByLessonId, lessonId),
+    {
+      enabled: !!token && !!lessonId && options?.enabled,
+    }
+  );
+}
+
+export function useSubmitStudLessonQuiz() {
+  const router = useRouter();
+
+  return useApiMutation<BaseApiResponse, SubmitQuizPayload>(
+    apiConfig.endpoints.student.submitQuiz,
+    "POST",
+    {
+      onSuccess: (data) => {
+        showToast({
+          type: "success",
+          message: data.responseMsg || "Quiz Submitted successful!",
+        });
+        router.push("/auth/login");
+      },
+      onError: (error) => {
+        showToast({
+          type: "error",
+          message:
+            error.response?.data?.responseData ||
+            "Failed to submit. Please try again.",
+        });
+      },
     }
   );
 }

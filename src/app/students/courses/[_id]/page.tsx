@@ -14,8 +14,6 @@ export default function Page({ params }: PageProps) {
 
   const { data, isLoading, error } = useGetCourseById(courseId);
 
-  console.log("Data object", data);
-  console.log("Course ID:", courseId);
 
   if (isLoading) return <CourseDetailSkeleton />;
 
