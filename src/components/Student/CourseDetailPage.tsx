@@ -9,12 +9,16 @@ import {
 } from "lucide-react";
 import { getYouTubeVideoId } from "@/lib/youtube";
 import { isYouTubeUrl } from "@/lib/youtube";
-import { CourseDetailItem, LessonQuiz, useFetchQuizLessonById, useSubmitStudLessonQuiz } from "@/hooks";
+import { CourseDetailItem, LessonQuiz, QuizApiResponse, useSubmitStudLessonQuiz } from "@/hooks";
 import { showToast } from "@/lib";
 import { CongratModal } from "./CongratModal";
 import { ResultModal } from "./ResultModa";
 import { LessonQuizModal } from "./QuizModal";
 import { useDisclosure } from "@heroui/react";
+import { getCookie } from "cookies-next";
+import { apiConfig, buildEndpoint } from "@/lib/api/config";
+import { useQueries } from '@tanstack/react-query';
+import { apiCall } from "@/lib/api/apiCall";
 
 const SkeletonLoader = () => {
   return (
@@ -72,40 +76,73 @@ export default function CourseDetailPage({ courseDetail = null }: Props) {
   const ytPlayerRef = useRef<YT.Player | null>(null);
   const timeIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
-  const { data: quizData, isLoading: loadingQuiz } =
-    useFetchQuizLessonById(activeLessonId, { enabled: !!activeLessonId });
 
   const submitQuizMutation = useSubmitStudLessonQuiz();
 
+  // Extract all lesson IDs from course detail
+  const allLessonIds = useMemo(() => {
+    if (!courseDetail?.modules) return [];
+    const ids: string[] = [];
+    courseDetail.modules.forEach(module => {
+      module.lessons.forEach(lesson => {
+        if (lesson._id) ids.push(lesson._id);
+      });
+    });
+    return ids;
+  }, [courseDetail?.modules]);
+
+  // Fetch quiz data for all lessons using useQueries
+  const quizQueries = useQueries({
+    queries: allLessonIds.map(lessonId => ({
+      queryKey: ['quiz-by-lesson-id', lessonId],
+      queryFn: async () => {
+        const token = getCookie("auth_token");
+        const endpoint = buildEndpoint(apiConfig.endpoints.student.quizByLessonId, lessonId);
+
+        const response = await apiCall<QuizApiResponse>(endpoint, 'GET');
+
+
+        return response;
+      },
+      enabled: !!lessonId,
+      staleTime: 5 * 60 * 1000, // Cache for 5 minutes
+      retry: 1, // Retry once on failure
+    })),
+  });
+
+  // Create a map of lesson ID to quiz data
+  const lessonQuizMap = useMemo(() => {
+    const map: Record<string, LessonQuiz | null> = {};
+
+    allLessonIds.forEach((lessonId, index) => {
+      const queryResult = quizQueries[index];
+      if (queryResult.isSuccess && queryResult.data) {
+        const quizArray = queryResult.data?.responseData || [];
+        map[lessonId] = quizArray.length > 0 ? quizArray[0] : null;
+      } else {
+        map[lessonId] = null;
+      }
+    });
+
+    return map;
+  }, [quizQueries, allLessonIds]);
+
+
+  const isLoadingAnyQuiz = useMemo(() => {
+    return quizQueries.some(query => query.isLoading);
+  }, [quizQueries]);
+
+
   console.log({ courseDetail })
-  // Handle quiz data when it arrives
+
   useEffect(() => {
-    // Don't process if no active lesson or still loading
-    if (!activeLessonId || loadingQuiz) return;
-
-    // Don't process if quiz data hasn't arrived yet
-    if (!quizData) return;
-
-    // Prevent duplicate modal opens
-    if (quizModalOpenedRef.current) return;
-
-    const quizArray = quizData?.responseData || [];
-
-    if (quizArray.length === 0) {
-      showToast({ type: "info", message: "No quiz found for this lesson" });
-      setActiveLessonId(""); // Reset
-      setTimeout(() => playNextLesson(), 800);
-      return;
+    if (currentLesson && !isIntroVideo) {
+      console.log('🎬 Currently playing lesson ID:', currentLesson);
+      console.log('📝 Has quiz:', lessonQuizMap[currentLesson] !== null);
+    } else if (isIntroVideo) {
+      console.log('🎬 Currently playing intro video');
     }
-
-    const quiz = quizArray[0];
-    setCurrentQuiz(quiz);
-    setQuizPassMark(quiz.passMark);
-
-    // Mark that we've opened the modal for this quiz
-    quizModalOpenedRef.current = true;
-    onOpenQuiz();
-  }, [quizData, activeLessonId, loadingQuiz]);
+  }, [currentLesson, isIntroVideo, lessonQuizMap]);
 
   // Reset the quiz modal flag when the modal closes
   useEffect(() => {
@@ -203,19 +240,35 @@ export default function CourseDetailPage({ courseDetail = null }: Props) {
     }
   };
 
+  // Update your handleVideoComplete function to check the prefetched quiz data
   const handleVideoComplete = () => {
     const lesson = currentLessonData?.lesson;
     if (!lesson) return;
 
-    // Don't check for quiz on intro video
     if (isIntroVideo) {
       setTimeout(() => playNextLesson(), 1000);
       return;
     }
 
-    // Always check for quiz data when a lesson video completes
-    // The useEffect will handle opening modal if quiz exists, or playing next lesson if not
-    setActiveLessonId(lesson._id);
+    // Check if this lesson has a quiz from our prefetched data
+    const hasQuiz = lessonQuizMap[lesson._id];
+
+    if (hasQuiz) {
+      console.log('✅ Quiz found for lesson:', lesson._id);
+      setCurrentQuiz(hasQuiz);
+      setQuizPassMark(hasQuiz.passMark);
+      setActiveLessonId(lesson._id);
+
+      // Open quiz modal
+      if (!quizModalOpenedRef.current) {
+        quizModalOpenedRef.current = true;
+        onOpenQuiz();
+      }
+    } else {
+      console.log('❌ No quiz found for lesson:', lesson._id);
+      // No quiz, proceed to next lesson
+      setTimeout(() => playNextLesson(), 1000);
+    }
   };
 
   const handleViewResult = () => {
@@ -248,11 +301,6 @@ export default function CourseDetailPage({ courseDetail = null }: Props) {
     playNextLesson();
   };
 
-  const handleCloseCongrats = () => {
-    console.log("❌ Closing congrats modal");
-    onCloseCongrats();
-    // If failed, allow user to review lesson (don't auto-proceed)
-  };
 
   const calculateQuizScore = (answers: Record<number, number[]>, quiz: LessonQuiz): number => {
     let correctCount = 0;
@@ -467,27 +515,50 @@ export default function CourseDetailPage({ courseDetail = null }: Props) {
                   {module.lessons.map((lesson, index) => {
                     const isCompleted = completedLessons.has(lesson._id);
                     const isCurrent = !isIntroVideo && currentLesson === lesson._id;
+
+                    const hasQuiz = lessonQuizMap[lesson._id] !== null &&
+                      lessonQuizMap[lesson._id] !== undefined;
+
+
                     return (
                       <button
                         key={lesson._id}
                         onClick={() => handleLessonClick(lesson._id, module._id)}
-                        className={`w-full flex items-start justify-between p-2 rounded-lg transition-colors ${isCurrent ? "bg-orange-50 border-2 border-orange-500" : "hover:bg-gray-50 border-2 border-transparent"}`}
+                        className={`w-full flex items-start justify-between p-2 rounded-lg transition-colors ${isCurrent
+                          ? "bg-orange-50 border-2 border-orange-500"
+                          : "hover:bg-gray-50 border-2 border-transparent"
+                          }`}
                       >
-                        <div className="flex items-center gap-2 sm:gap-3">
-                          <div className={`w-3 h-3 sm:w-4 sm:h-4 rounded flex items-center justify-center flex-shrink-0 ${isCompleted ? "bg-orange-500" : "bg-orange-200"}`}>
+                        <div className="flex items-start gap-2 sm:gap-3">
+                          {/* Completion checkbox */}
+                          <div className={`w-3 h-3 sm:w-4 sm:h-4 rounded flex items-center justify-center flex-shrink-0 mt-0.5 ${isCompleted ? "bg-orange-500" : "bg-orange-200"
+                            }`}>
                             {isCompleted && <Check size={10} className="text-white" />}
                           </div>
-                          <div className="flex items-center justify-center w-4 h-4 bg-orange-500 rounded-full flex-shrink-0">
-                            <Play size={8} className="text-white" />
+
+                          {/* Icons column - Play and Notebook stacked */}
+                          <div className="flex flex-col gap-1 items-center justify-start flex-shrink-0">
+                            <div className="flex items-center justify-center w-4 h-4 bg-orange-500 rounded-full">
+                              <Play size={8} className="text-white" />
+                            </div>
+
+                            {hasQuiz && (
+                              <Notebook size={14} className="text-orange-500" />
+                            )}
                           </div>
-                          <span className="text-xs sm:text-xs font-medium text-gray-900 text-left line-clamp-2">
-                            {`Lesson ${index + 1}`}
-                          </span>
 
-                          {quizData && (
-                            <Notebook size={14} className="text-orange-500 flex-shrink-0" />
-                          )}
+                          {/* Text column - Lesson and Quiz stacked */}
+                          <div className="flex flex-col gap-1">
+                            <span className="text-xs sm:text-sm font-medium text-gray-900 text-left">
+                              {`Lesson ${index + 1}`}
+                            </span>
 
+                            {hasQuiz && (
+                              <span className="text-xs text-gray-900">
+                                Quiz
+                              </span>
+                            )}
+                          </div>
                         </div>
                       </button>
                     );
@@ -598,7 +669,7 @@ export default function CourseDetailPage({ courseDetail = null }: Props) {
         onOpenChange={onOpenChangeQuiz}
         onClose={onCloseQuiz}
         quiz={currentQuiz}
-        loadingQuiz={loadingQuiz}
+        loadingQuiz={isLoadingAnyQuiz}
         isSubmitting={submitQuizMutation.isPending}
         onSubmit={handleQuizSubmit}
         onOpenCongrats={onOpenCongrats}
