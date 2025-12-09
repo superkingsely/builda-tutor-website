@@ -67,7 +67,7 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
         {/* Navigation */}
         <nav className="flex-1 p-4">
           {menuItems.map((item) => {
-            const isActive = pathname === item.href || pathname === item.href || pathname.startsWith(item.href + '/') && item.href !== '/students';
+            const isActive = pathname === item.href || pathname.startsWith(item.href + '/') && item.href !== '/students';
             return (
               <Link key={item.label} href={item.href} passHref>
                 <Button
