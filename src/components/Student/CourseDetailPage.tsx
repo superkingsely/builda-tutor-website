@@ -1,3 +1,5 @@
+"use client";
+
 import React, { useState, useMemo, useEffect, useRef } from "react";
 import {
   Play,
@@ -543,7 +545,7 @@ export default function CourseDetailPage({ courseDetail = null }: Props) {
                             </div>
 
                             {hasQuiz && (
-                              <Notebook size={14} className="text-orange-500" />
+                              <Notebook size={14} className="text-orange-500 mt-2" />
                             )}
                           </div>
 
@@ -554,7 +556,7 @@ export default function CourseDetailPage({ courseDetail = null }: Props) {
                             </span>
 
                             {hasQuiz && (
-                              <span className="text-xs text-gray-900">
+                              <span className="text-xs sm:text-sm font-medium text-gray-900 text-left">
                                 Quiz
                               </span>
                             )}
