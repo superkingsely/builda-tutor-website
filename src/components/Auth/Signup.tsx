@@ -59,7 +59,7 @@ const Signup = () => {
 
     if (isDisabled || registerMutation.isPending) return;
 
-    console.log("Submitting registration:", { email, phone });
+    //console.log("Submitting registration:", { email, phone });
 
     registerMutation.mutate({
       email,

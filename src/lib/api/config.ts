@@ -21,6 +21,8 @@ export const apiConfig = {
       progressById: (id: string) => `/progress/${id}`,
       quiz: "/quiz",
       quizById: (id: string) => `/quiz/${id}`,
+      quizByLessonId: (lessonId: string) => `/quiz/lesson/${lessonId}`,
+      submitQuiz: "/progress/record/lesson",
       messages: "/student/messages",
       updateProfile: "/student/profile",
       deleteAccount: "/student/account",
