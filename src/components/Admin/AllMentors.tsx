@@ -55,7 +55,7 @@ const AllMentorsAdmin = () => {
           />
         </div>
         <MentorsGrid currentPage={currentPage} />
-        <Pagination currentPage={currentPage} onPageChange={setCurrentPage} color="black" />
+        {/* <Pagination currentPage={currentPage} onPageChange={setCurrentPage} color="black" /> */}
       </div>
 
       <CreateMentor

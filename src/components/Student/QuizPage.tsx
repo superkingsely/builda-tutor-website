@@ -197,12 +197,12 @@ export default function QuizPage() {
         </div>
       </div>
 
-      <CongratModal
+      {/* <CongratModal
         isOpen={isOpenCongrats}
         onOpenChange={onOpenChangeCongrats}
         onClose={onCloseCongrats}
         onViewResult={handleViewResult}
-      />
+      /> */}
 
       <ResultModal
         isOpen={isOpenResult}
