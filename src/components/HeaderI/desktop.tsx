@@ -54,16 +54,31 @@ const DesktopHeaderComponent: React.FC<Props> = ({ active }) => {
                             className='font-semibold text-[#FF6D00] mr-10'>
                             Sign In
                         </Link> */}
-
                         <Link
+                        href="/login"
+                        className="
+                            rounded-xl 
+                            py-3.5 px-4 
+                            text-base font-semibold
+                            bg-[#FF6D00] text-white border-2 border-white
+                            hover:bg-white hover:text-[#FF6D00] hover:border-[#FF6D00]
+                            transition-all duration-300
+                        "
+                        >
+                        Register Now
+                        </Link>
+
+
+
+                        {/* <Link
                             href="/login"
                             className='
                             signup_btn rounded-xl py-3.5 px-4 text-white text-base bg-white font-semibold border-2 border-[#FF6D00]
-                            hover_orange_txt hover:bg-white hover:border-2 hover:border-[#FF6D00]
+                            hover_orange_txt hover:text-[#FF6D00] hover:bg-white hover:border-2 hover:border-[#FF6D00]
                         '
                         >
                             Register Now
-                        </Link>
+                        </Link> */}
 
                     </div>
                 </>

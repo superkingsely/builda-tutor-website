@@ -9,10 +9,13 @@ import HeaderComponent from "@/components/HeaderI";
 import FooterComponent from "@/components/Footer";
 
 export default function ProvidersI({ children }: { children: ReactNode }) {
+  // console.log(children);
+  
   return (
     <Provider store={store}>
         <HeaderComponent />
         {children}
+        
         <FooterComponent />
     </Provider>
   )

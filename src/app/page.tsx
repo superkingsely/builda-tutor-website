@@ -10,7 +10,7 @@ import OurFeatureSectionComponent from '@/components/LandingPage/our-feature.sec
 import PartnersSectionComponent from '@/components/LandingPage/partners.section.component';
 import OurCourseSectionComponent from '@/components/LandingPage/our-course.section.component';
 import OurTestimonialSectionComponent from '@/components/LandingPage/our-testimonial.section.component';
-import Faq from '@/components/Summer/Faq';
+// import Faq from '@/components/Summer/Faq';
 import DiscoverNew from '@/components/Biudakidsvideo/DiscoverNew';
 
 export default function Home() {
@@ -29,7 +29,7 @@ export default function Home() {
 
       <MissionSectionComponent />
         <LearningTrackSectionComponent />
-         <Faq/>
+         {/* <Faq/> */}
       <TestimonialsSectionComponent />
 
     </div>
