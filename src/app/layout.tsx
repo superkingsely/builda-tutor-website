@@ -1,8 +1,15 @@
 import type { Metadata } from "next";
 import { Geist, Roboto, Geist_Mono } from "next/font/google";
 import "./globals.css";
+import "./custom.styles.css";
+import "./bolaji's.styling.css";
+
 import { Providers, ReactQueryProvider } from "@/providers";
 import { Toaster } from "sonner";
+
+// integrated
+// Created Redux Provider
+import ProvidersI from "./provider";
 
 const robotoSans = Roboto({
   variable: "--font-roboto-sans",
@@ -27,9 +34,7 @@ export default function RootLayout({
       >
         <Providers>
           <ReactQueryProvider>
-            <main>
-              {children}
-            </main>
+            <ProvidersI>{children}</ProvidersI>
             <Toaster position="top-center" richColors closeButton />
           </ReactQueryProvider>
         </Providers>

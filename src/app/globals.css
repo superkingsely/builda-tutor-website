@@ -15,6 +15,59 @@
   font-display: swap;
 }
 
+/* integrated globalcss? */
+
+:root {
+  --background: #ffffff;
+  --foreground: #171717;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: #0a0a0a;
+    --foreground: #ededed;
+  }
+}
+
+body {
+  /* color: var(--foreground); */
+  /* background: var(--background); */
+  font-family: "Roboto", Arial, Helvetica, sans-serif;
+}
+
+.lines
+{
+  line-height: 64px;
+}
+
+.sizeIntro
+{
+  width: "360px";
+}
+
+.primary_bg
+{
+  background-color: "#FFF0E5";
+}
+
+.txt-hover
+{
+  color: "#FF6D00";
+}
+
+
+
+@media only screen and (max-width: 600px) {
+  .lines {
+    line-height: 42px;
+  }
+
+  .sizeIntro
+  {
+    width: 20%;
+  }
+}
+
 :root {
   --font-local: 'Grotesk', sans-serif;
 }
@@ -67,8 +120,8 @@
 
 :root {
   --radius: 0.625rem;
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
+  /* --background: oklch(1 0 0); */
+  /* --foreground: oklch(0.145 0 0); */
   --card: oklch(1 0 0);
   --card-foreground: oklch(0.145 0 0);
   --popover: oklch(1 0 0);

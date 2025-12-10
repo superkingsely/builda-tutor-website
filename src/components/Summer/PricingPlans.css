@@ -1,0 +1,143 @@
+.tab-group {
+  display: flex;
+  gap: 10px;
+  margin: 15px 0;
+  justify-content: center;
+}
+
+.tab-btn {
+  padding: 8px 16px;
+  border: 1px solid #ddd;
+  background: #f8f8f8;
+  cursor: pointer;
+  border-radius: 6px;
+  transition: all 0.2s ease-in-out;
+}
+
+.tab-btn:hover {
+  background: #eee;
+  border-color: #FF6D00;
+}
+
+.tab-btn.active {
+  background: #FF6D00; 
+  color: white;
+  border-color: #fff;
+}
+
+.pricing-wrapper {
+    text-align: center;
+    padding: 2rem ;
+    font-family: sans-serif;
+  }
+  
+  .title {
+    font-size: 1.8rem;
+    font-weight: bold;
+    margin-bottom: 1.5rem;
+  }
+  
+  .country-selector {
+    margin-bottom: 2rem;
+  }
+  
+  .country-selector select {
+    padding: 0.5rem;
+    font-size: 1rem;
+    margin-left: 0.5rem;
+  }
+  
+  .plans {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    justify-content: center;
+    padding-top: 1rem;
+  }
+
+  .options {
+    max-width: 700px;
+  }
+  
+  .plan-card {
+    border: 1px solid #FF6D00;
+    border-radius: 8px;
+    padding: 1rem;
+    width: 220px;
+    background: #fff;
+    transition: 0.3s ease;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+  }
+  
+  .plan-card:hover {
+    transform: scale(1.02);
+  }
+  
+  .plan-duration {
+    background-color: #ccc ;
+    color: #000;
+    font-weight: bold;
+    padding: 0.3rem 0.6rem;
+    border-radius: 4px;
+    margin-bottom: 1rem;
+    display: inline-block;
+  }
+  
+  .price {
+    font-size: 1.2rem;
+    margin: 0.5rem 0;
+  }
+  
+  .old-price {
+    text-decoration: line-through;
+    color: #888;
+    font-size: 0.9rem;
+    display: block;
+  }
+  
+  .subscribe-btn {
+    background: transparent;
+    color: #FF6D00;
+    border: 2px solid #FF6D00;
+    padding: 0.5rem 1rem;
+    font-weight: bold;
+    cursor: pointer;
+    border-radius: 4px;
+    margin: 0.5rem 0;
+    transition: 0.3s;
+  }
+  
+  .subscribe-btn:hover {
+    background-color: #FF6D00;
+    color: #fff;
+  }
+  
+  .validity {
+    font-size: 0.9rem;
+    color: #666;
+  }
+  
+  /* Responsive */
+  @media (max-width: 768px) {
+    .plan-card {
+      width: 90%;
+    }
+  }
+  
+  @media screen {
+    @media (max-width: 480px) {
+      .tab-group {
+        flex-direction: column;
+        align-items: center;
+      }
+  
+      .tab-btn {
+        width: 100%;
+        text-align: center;
+      }
+    }
+
+    .title {
+      font-size: 1rem;
+    }
+  }
