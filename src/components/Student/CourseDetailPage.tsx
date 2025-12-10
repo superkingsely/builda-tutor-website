@@ -135,17 +135,6 @@ export default function CourseDetailPage({ courseDetail = null }: Props) {
   }, [quizQueries]);
 
 
-  console.log({ courseDetail })
-
-  useEffect(() => {
-    if (currentLesson && !isIntroVideo) {
-      console.log('🎬 Currently playing lesson ID:', currentLesson);
-      console.log('📝 Has quiz:', lessonQuizMap[currentLesson] !== null);
-    } else if (isIntroVideo) {
-      console.log('🎬 Currently playing intro video');
-    }
-  }, [currentLesson, isIntroVideo, lessonQuizMap]);
-
   // Reset the quiz modal flag when the modal closes
   useEffect(() => {
     if (!isOpenQuiz) {
@@ -256,7 +245,7 @@ export default function CourseDetailPage({ courseDetail = null }: Props) {
     const hasQuiz = lessonQuizMap[lesson._id];
 
     if (hasQuiz) {
-      console.log('✅ Quiz found for lesson:', lesson._id);
+      // console.log('✅ Quiz found for lesson:', lesson._id);
       setCurrentQuiz(hasQuiz);
       setQuizPassMark(hasQuiz.passMark);
       setActiveLessonId(lesson._id);
@@ -267,20 +256,20 @@ export default function CourseDetailPage({ courseDetail = null }: Props) {
         onOpenQuiz();
       }
     } else {
-      console.log('❌ No quiz found for lesson:', lesson._id);
+      // console.log('❌ No quiz found for lesson:', lesson._id);
 
       setTimeout(() => playNextLesson(), 1000);
     }
   };
 
   const handleViewResult = () => {
-    console.log("👁️ Viewing result");
+    // console.log("👁️ Viewing result");
     onCloseCongrats();
     setTimeout(() => onOpenResult(), 100);
   };
 
   const handleRetakeQuiz = () => {
-    console.log("🔄 Retaking quiz");
+    // console.log("🔄 Retaking quiz");
     onCloseCongrats();
     onCloseResult();
     setUserAnswers({});
@@ -290,7 +279,7 @@ export default function CourseDetailPage({ courseDetail = null }: Props) {
   };
 
   const handleContinueAfterResult = () => {
-    console.log("➡️ Continuing to next lesson");
+    // console.log("➡️ Continuing to next lesson");
     onCloseResult();
     setCurrentQuiz(null);
     setUserAnswers({});

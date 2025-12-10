@@ -12,7 +12,7 @@ export function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
   const authToken = request.cookies.get("auth_token")?.value;
-  console.log("auth token", authToken);
+  // console.log("auth token", authToken);
 
   // Allow public routes
   if (publicRoutes.some((route) => pathname.startsWith(route))) {

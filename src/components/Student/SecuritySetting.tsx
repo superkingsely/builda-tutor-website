@@ -50,7 +50,7 @@ export function SecuritySettings({ onSave }: SecurityProps) {
     if (onSave) {
       onSave(passwords)
     }
-    console.log("Saved Passwords:", passwords)
+    //console.log("Saved Passwords:", passwords)
   }
 
   return (
