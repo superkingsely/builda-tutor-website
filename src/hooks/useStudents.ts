@@ -209,8 +209,6 @@ export function useFetchQuizLessonById(
 }
 
 export function useSubmitStudLessonQuiz() {
-  const router = useRouter();
-
   return useApiMutation<BaseApiResponse, SubmitQuizPayload>(
     apiConfig.endpoints.student.submitQuiz,
     "POST",
@@ -220,7 +218,6 @@ export function useSubmitStudLessonQuiz() {
           type: "success",
           message: data.responseMsg || "Quiz Submitted successful!",
         });
-        router.push("/auth/login");
       },
       onError: (error) => {
         showToast({
