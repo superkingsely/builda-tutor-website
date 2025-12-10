@@ -35,6 +35,12 @@ export function CoursesLayout() {
 
     const allCourses = data.responseData.courses;
 
+    // If "All" is selected, return all courses
+    if (selectedFilter === "All") {
+      return allCourses;
+    }
+
+    // Otherwise, filter by the selected category
     const filtered = allCourses.filter((course) => course.category === selectedFilter);
     return filtered;
   }, [data, selectedFilter]);

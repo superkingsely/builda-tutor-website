@@ -39,7 +39,7 @@ export function Filters({
                 }
                 : {
                   borderColor: color,
-                  color: "inherit",
+                  color: "primary",
                 }
             }
             className="hover:opacity-90 transition-all flex items-center cursor-pointer"

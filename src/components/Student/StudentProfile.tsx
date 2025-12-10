@@ -26,7 +26,7 @@ export function StudentProfile() {
   }
 
   const handleSave = () => {
-    console.log("Profile saved:", formData)
+    // console.log("Profile saved:", formData)
   }
 
   return (

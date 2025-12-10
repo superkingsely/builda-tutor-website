@@ -10,7 +10,6 @@ async function proxyRequest(
 ) {
   try {
     const url = `${API_BASE_URL}${path}`;
-    console.log(`🔄 [PROXY] ${method} ${url}`);
 
     // Get request body for non-GET/DELETE requests
     let body = null;
@@ -23,15 +22,11 @@ async function proxyRequest(
       } else if (contentType?.includes("application/json")) {
         try {
           body = await request.json();
-        } catch (e) {
-          console.log("⚠️ No JSON body");
-        }
+        } catch (e) {}
       } else {
         try {
           body = await request.text();
-        } catch (e) {
-          console.log("⚠️ No body");
-        }
+        } catch (e) {}
       }
     }
 
@@ -73,7 +68,7 @@ async function proxyRequest(
 
     const response = await fetch(url, fetchOptions);
 
-    console.log(`✅ [PROXY] Status: ${response.status}`);
+    // console.log(`✅ [PROXY] Status: ${response.status}`);
 
     // Get response data
     const contentType = response.headers.get("content-type");

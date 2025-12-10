@@ -88,11 +88,11 @@ export async function apiCall<TResponse = any>(
       }
     }
 
-    console.log(`📡 [API] ${method} ${config.url}`);
+    // console.log(`📡 [API] ${method} ${config.url}`);
 
     const response = await axios(config);
 
-    console.log(`✅ [API] ${method} ${endpoint} - Status: ${response.status}`);
+    // console.log(`✅ [API] ${method} ${endpoint} - Status: ${response.status}`);
 
     return response.data as TResponse;
   } catch (error: any) {

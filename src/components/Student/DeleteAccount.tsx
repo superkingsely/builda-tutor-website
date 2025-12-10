@@ -22,7 +22,7 @@ export function DeleteAccountContent() {
   }
 
   const handleConfirmDelete = () => {
-    console.log("Account deleted with reason:", selectedReason)
+    //console.log("Account deleted with reason:", selectedReason)
     // Handle actual deletion here
   }
 

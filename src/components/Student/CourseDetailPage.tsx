@@ -135,17 +135,6 @@ export default function CourseDetailPage({ courseDetail = null }: Props) {
   }, [quizQueries]);
 
 
-  console.log({ courseDetail })
-
-  useEffect(() => {
-    if (currentLesson && !isIntroVideo) {
-      console.log('🎬 Currently playing lesson ID:', currentLesson);
-      console.log('📝 Has quiz:', lessonQuizMap[currentLesson] !== null);
-    } else if (isIntroVideo) {
-      console.log('🎬 Currently playing intro video');
-    }
-  }, [currentLesson, isIntroVideo, lessonQuizMap]);
-
   // Reset the quiz modal flag when the modal closes
   useEffect(() => {
     if (!isOpenQuiz) {
@@ -242,7 +231,7 @@ export default function CourseDetailPage({ courseDetail = null }: Props) {
     }
   };
 
-  // Update your handleVideoComplete function to check the prefetched quiz data
+
   const handleVideoComplete = () => {
     const lesson = currentLessonData?.lesson;
     if (!lesson) return;
@@ -252,35 +241,35 @@ export default function CourseDetailPage({ courseDetail = null }: Props) {
       return;
     }
 
-    // Check if this lesson has a quiz from our prefetched data
+
     const hasQuiz = lessonQuizMap[lesson._id];
 
     if (hasQuiz) {
-      console.log('✅ Quiz found for lesson:', lesson._id);
+      // console.log('✅ Quiz found for lesson:', lesson._id);
       setCurrentQuiz(hasQuiz);
       setQuizPassMark(hasQuiz.passMark);
       setActiveLessonId(lesson._id);
 
-      // Open quiz modal
+
       if (!quizModalOpenedRef.current) {
         quizModalOpenedRef.current = true;
         onOpenQuiz();
       }
     } else {
-      console.log('❌ No quiz found for lesson:', lesson._id);
-      // No quiz, proceed to next lesson
+      // console.log('❌ No quiz found for lesson:', lesson._id);
+
       setTimeout(() => playNextLesson(), 1000);
     }
   };
 
   const handleViewResult = () => {
-    console.log("👁️ Viewing result");
+    // console.log("👁️ Viewing result");
     onCloseCongrats();
     setTimeout(() => onOpenResult(), 100);
   };
 
   const handleRetakeQuiz = () => {
-    console.log("🔄 Retaking quiz");
+    // console.log("🔄 Retaking quiz");
     onCloseCongrats();
     onCloseResult();
     setUserAnswers({});
@@ -290,7 +279,7 @@ export default function CourseDetailPage({ courseDetail = null }: Props) {
   };
 
   const handleContinueAfterResult = () => {
-    console.log("➡️ Continuing to next lesson");
+    // console.log("➡️ Continuing to next lesson");
     onCloseResult();
     setCurrentQuiz(null);
     setUserAnswers({});
@@ -325,6 +314,7 @@ export default function CourseDetailPage({ courseDetail = null }: Props) {
     return Math.round((correctCount / totalQuestions) * 100);
   };
 
+
   const handleQuizSubmit = (answers: Record<number, number[]>) => {
     if (!currentQuiz || !currentLessonData || !courseDetail || submitQuizMutation.isPending) {
       return;
@@ -334,11 +324,14 @@ export default function CourseDetailPage({ courseDetail = null }: Props) {
     setQuizScore(score);
     setUserAnswers(answers);
 
-    // Always close the quiz modal first
+    // Close quiz modal immediately for better UX
     onCloseQuiz();
 
-    // Only submit if user passed
     if (score >= quizPassMark) {
+      // Show congrats modal right away, submit in background
+      onOpenCongrats();
+
+      // Submit to API in background
       submitQuizMutation.mutate(
         {
           courseId: courseDetail._id,
@@ -348,21 +341,17 @@ export default function CourseDetailPage({ courseDetail = null }: Props) {
         },
         {
           onSuccess: (response) => {
-            onOpenCongrats();
+            // Just mark as completed, modal is already open
             setCompletedLessons(prev => new Set(prev).add(currentLesson));
           },
           onError: (error: any) => {
-            showToast({
-              type: "error",
-              message: error.response?.data?.responseMsg || "Failed to submit quiz",
-            });
-            // Still show congrats modal even if submission fails
-            onOpenCongrats();
+            // Modal is already open, just log the error
+            console.error("Failed to submit quiz:", error);
           },
         }
       );
     } else {
-      // Failed - just show congrats modal with failed state
+      // Failed - show congrats modal with failed state (no submission needed)
       onOpenCongrats();
     }
   };

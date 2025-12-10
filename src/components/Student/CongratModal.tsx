@@ -69,7 +69,7 @@ export function CongratModal({ isOpen, onClose, onOpenChange, score, passMark, o
                 {passed ? (
                   <button
                     onClick={onViewResult}
-                    className="w-full bg-orange-500 text-white py-3 rounded-lg font-semibold hover:bg-orange-600"
+                    className="w-full bg-orange-500 text-white p-4 rounded-lg font-semibold hover:bg-orange-600"
                   >
                     View Result
                   </button>
@@ -77,13 +77,13 @@ export function CongratModal({ isOpen, onClose, onOpenChange, score, passMark, o
                   <>
                     <button
                       onClick={onRetake}
-                      className="w-full bg-orange-500 text-white py-3 rounded-lg font-semibold hover:bg-orange-600"
+                      className="w-full bg-orange-500 text-white p-4 rounded-lg font-semibold hover:bg-orange-600"
                     >
                       Retake Quiz
                     </button>
                     <button
                       onClick={onClose}
-                      className="w-full bg-gray-200 text-gray-700 py-3 rounded-lg font-semibold hover:bg-gray-300"
+                      className="w-full bg-gray-200 text-gray-700 p-4 rounded-lg font-semibold hover:bg-gray-300"
                     >
                       Review Lesson
                     </button>
