@@ -76,8 +76,8 @@ export function ResultModal({ isOpen, onClose, onOpenChange, score, onRetake }: 
 
               <p className="text-gray-600 text-sm px-4">
                 {score >= 70
-                  ? "Lorem ipsum dolor sit amet, consectetuer adipiscing elit. Great job on passing the quiz!"
-                  : "Lorem ipsum dolor sit amet, consectetuer adipiscing elit. Keep practicing to improve your score!"}
+                  ? "Great job on passing the quiz!"
+                  : "Keep practicing to improve your score!"}
               </p>
             </ModalBody>
             <ModalFooter className="justify-center">
