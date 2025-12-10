@@ -56,7 +56,7 @@ const DesktopHeaderComponent: React.FC<Props> = ({ active }) => {
                         </Link> */}
 
                         <Link
-                            href="/#enrol"
+                            href="/login"
                             className='
                             signup_btn rounded-xl py-3.5 px-4 text-white text-base bg-white font-semibold border-2 border-[#FF6D00]
                             hover_orange_txt hover:bg-white hover:border-2 hover:border-[#FF6D00]
